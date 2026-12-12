@@ -1,0 +1,55 @@
+/* 腾农花卉 · 设计变量（清新自然） */
+:root {
+  /* 颜色 */
+  --bg: #f3f7f2;
+  --surface: #ffffff;
+  --surface-2: #f7faf6;
+  --text: #1f2a22;
+  --muted: #56665a;
+  --line: #dce6da;
+  --primary: #2f7d4f;
+  --primary-dark: #256641;
+  --primary-soft: #e6f2e9;
+  --accent: #c9962a;
+  --accent-soft: #f9efd8;
+  --danger: #c0392b;
+  --danger-soft: #fbeceb;
+  --orange: #b5651d;
+  --orange-soft: #fbefe3;
+  --on-primary: #ffffff;
+
+  /* 字体 */
+  --font: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  /* 字号阶梯 */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 32px;
+
+  /* 间距（4 的倍数） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* 圆角 */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /* 阴影 */
+  --sh-card: 0 6px 18px rgba(47, 125, 79, 0.1);
+  --sh-fab: 0 8px 22px rgba(47, 125, 79, 0.32);
+  --sh-sheet: 0 -12px 40px rgba(31, 42, 34, 0.16);
+
+  /* 底部安全区：真机取系统值，预览/无横条设备保底 34px */
+  --safe-bottom: max(34px, env(safe-area-inset-bottom, 0px));
+}

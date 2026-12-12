@@ -1,0 +1,1009 @@
+/* 腾农花卉 · 手机端前端原型（零依赖，纯 HTML/CSS/JS） */
+(() => {
+  'use strict'
+
+  const KEY = 'tengnong-flower-v1'
+  const DEMO_KEY = 'tengnong-demo-v1'
+  // 正式版构建会注入 window.__PROD__ = true，此时演示模式被彻底关掉
+  const IS_PROD = typeof window !== 'undefined' && window.__PROD__ === true
+  // 带 ?demo=1 打开即为演示模式：独立存储，不碰真实数据，每次进入自动回到演示初始状态
+  const isDemo = !IS_PROD && typeof location !== 'undefined' && (new URLSearchParams(location.search).has('demo') || window.__DEMO__ === true)
+  const STORE_KEY = isDemo ? DEMO_KEY : KEY
+
+  const seed = {
+    areas: [
+      { id: 'a1', name: '一分地片区', note: '东边大棚一带' },
+      { id: 'a2', name: '二号片区', note: '河堤南侧' },
+      { id: 'a3', name: '老基地片区', note: '老棚区' },
+      { id: 'a4', name: '南河湾片区', note: '河南岸新棚区' },
+    ],
+    customers: [
+      { id: 'c1', name: '王建国', gender: '男', birthday: '1978-04-12', address: '城郊乡李庄村 18 号', areaId: 'a1', landArea: 3.2 },
+      { id: 'c2', name: '刘桂兰', gender: '女', birthday: '1965-09-23', address: '城郊乡李庄村 26 号', areaId: 'a1', landArea: 2.5 },
+      { id: 'c3', name: '张国平', gender: '男', birthday: '1982-11-05', address: '城关镇南街 41 号', areaId: 'a2', landArea: 4 },
+      { id: 'c4', name: '陈秀英', gender: '女', birthday: '1971-02-18', address: '城郊乡王楼村 7 号', areaId: 'a2', landArea: 1.8 },
+      { id: 'c5', name: '李长富', gender: '男', birthday: '1959-06-30', address: '老基地家属院 3 排 2 号', areaId: 'a3', landArea: 5.6 },
+      { id: 'c6', name: '赵德明', gender: '男', birthday: '1975-08-16', address: '城郊乡李庄村 33 号', areaId: 'a1', landArea: 2.8 },
+      { id: 'c7', name: '孙玉梅', gender: '女', birthday: '1980-03-09', address: '城关镇北关街 12 号', areaId: 'a2', landArea: 3.4 },
+      { id: 'c8', name: '周文斌', gender: '男', birthday: '1968-12-21', address: '老基地家属院 5 排 1 号', areaId: 'a3', landArea: 4.2 },
+      { id: 'c9', name: '吴晓燕', gender: '女', birthday: '1986-07-14', address: '南河湾村 9 号', areaId: 'a4', landArea: 6 },
+      { id: 'c10', name: '郑大山', gender: '男', birthday: '1972-05-03', address: '南河湾村 21 号', areaId: 'a4', landArea: 5.2 },
+      { id: 'c11', name: '马丽', gender: '女', birthday: '1990-01-27', address: '城关镇南街 58 号', areaId: 'a2', landArea: 2.2 },
+      { id: 'c12', name: '黄志强', gender: '男', birthday: '1963-10-08', address: '老基地家属院 1 排 4 号', areaId: 'a3', landArea: 3.6 },
+    ],
+    contracts: [
+      { id: 't1', kind: 'company', name: '城郊农业开发公司', landArea: 12, startDate: '2024-01-01', endDate: '2026-12-31', rent: 9600, escalation: '每年递增 5%', note: '' },
+      { id: 't2', kind: 'company', name: '绿丰源种植合作社', landArea: 8.5, startDate: '2025-01-01', endDate: '2027-12-31', rent: 6800, escalation: '每年递增 3%', note: '到期优先续租' },
+      { id: 't3', kind: 'private', name: '张国平', landArea: 4, startDate: '2025-03-01', endDate: '2028-02-28', rent: 3200, escalation: '三年不变', note: '' },
+      { id: 't4', kind: 'private', name: '王建国', landArea: 3.2, startDate: '2025-01-01', endDate: '2027-12-31', rent: 2560, escalation: '每年递增 3%', note: '' },
+      { id: 't5', kind: 'rent-out', areaId: 'a1', name: '王建国', landArea: 3.2, startDate: '2025-01-01', endDate: '2027-12-31', rent: 2560, escalation: '每年递增 3%', note: '' },
+      { id: 't6', kind: 'rent-out', areaId: 'a1', name: '刘桂兰', landArea: 2.5, startDate: '2025-06-01', endDate: '2028-05-31', rent: 2000, escalation: '两年不变', note: '' },
+      { id: 't7', kind: 'rent-out', areaId: 'a2', name: '张国平', landArea: 4, startDate: '2025-03-01', endDate: '2028-02-28', rent: 3200, escalation: '三年不变', note: '' },
+      { id: 't8', kind: 'rent-out', areaId: 'a4', name: '吴晓燕', landArea: 6, startDate: '2026-01-01', endDate: '2028-12-31', rent: 5400, escalation: '每年递增 4%', note: '' },
+      { id: 't9', kind: 'adjust', name: '陈秀英', landArea: 1.8, startDate: '2025-09-01', endDate: '2026-08-31', rent: 1440, escalation: '按亩均价调整', note: '' },
+      { id: 't10', kind: 'adjust', name: '周文斌', landArea: 4.2, startDate: '2026-03-01', endDate: '2027-02-28', rent: 3360, escalation: '地块互换后调整', note: '' },
+    ],
+    water: [
+      { id: 'w1', areaId: 'a1', customerId: 'c1', month: '2026-09', amount: 78, note: '' },
+      { id: 'w2', areaId: 'a1', customerId: 'c1', month: '2026-10', amount: 86, note: '' },
+      { id: 'w3', areaId: 'a1', customerId: 'c1', month: '2026-11', amount: 92, note: '' },
+      { id: 'w4', areaId: 'a1', customerId: 'c2', month: '2026-10', amount: 64, note: '' },
+      { id: 'w5', areaId: 'a1', customerId: 'c2', month: '2026-11', amount: 58, note: '' },
+      { id: 'w6', areaId: 'a1', customerId: 'c6', month: '2026-11', amount: 72, note: '' },
+      { id: 'w7', areaId: 'a2', customerId: 'c3', month: '2026-10', amount: 112, note: '' },
+      { id: 'w8', areaId: 'a2', customerId: 'c3', month: '2026-11', amount: 120, note: '' },
+      { id: 'w9', areaId: 'a2', customerId: 'c4', month: '2026-11', amount: 46, note: '' },
+      { id: 'w10', areaId: 'a2', customerId: 'c7', month: '2026-10', amount: 88, note: '' },
+      { id: 'w11', areaId: 'a3', customerId: 'c5', month: '2026-10', amount: 150, note: '' },
+      { id: 'w12', areaId: 'a3', customerId: 'c8', month: '2026-11', amount: 130, note: '' },
+      { id: 'w13', areaId: 'a4', customerId: 'c9', month: '2026-11', amount: 210, note: '' },
+      { id: 'w14', areaId: 'a4', customerId: 'c10', month: '2026-11', amount: 186, note: '' },
+    ],
+    electric: [
+      { id: 'e1', areaId: 'a1', customerId: 'c1', month: '2026-09', amount: 198, note: '' },
+      { id: 'e2', areaId: 'a1', customerId: 'c1', month: '2026-10', amount: 210, note: '' },
+      { id: 'e3', areaId: 'a1', customerId: 'c1', month: '2026-11', amount: 248, note: '' },
+      { id: 'e4', areaId: 'a1', customerId: 'c2', month: '2026-10', amount: 138, note: '' },
+      { id: 'e5', areaId: 'a1', customerId: 'c2', month: '2026-11', amount: 152, note: '' },
+      { id: 'e6', areaId: 'a1', customerId: 'c6', month: '2026-11', amount: 176, note: '' },
+      { id: 'e7', areaId: 'a2', customerId: 'c3', month: '2026-10', amount: 305, note: '' },
+      { id: 'e8', areaId: 'a2', customerId: 'c3', month: '2026-11', amount: 320, note: '' },
+      { id: 'e9', areaId: 'a2', customerId: 'c4', month: '2026-11', amount: 124, note: '' },
+      { id: 'e10', areaId: 'a2', customerId: 'c7', month: '2026-10', amount: 268, note: '' },
+      { id: 'e11', areaId: 'a3', customerId: 'c5', month: '2026-11', amount: 175, note: '' },
+      { id: 'e12', areaId: 'a3', customerId: 'c8', month: '2026-10', amount: 244, note: '' },
+      { id: 'e13', areaId: 'a4', customerId: 'c9', month: '2026-11', amount: 410, note: '' },
+      { id: 'e14', areaId: 'a4', customerId: 'c10', month: '2026-11', amount: 368, note: '' },
+    ],
+    debts: [
+      { id: 'd1', areaId: 'a1', name: '王建国', amount: 3000, dueDate: '2026-12-31', paid: 1200, note: '大棚扩建借款' },
+      { id: 'd2', areaId: 'a2', name: '张国平', amount: 1800, dueDate: '2027-01-15', paid: 0, note: '' },
+      { id: 'd3', areaId: 'a3', name: '李长富', amount: 5000, dueDate: '2026-10-01', paid: 3500, note: '已还大部分' },
+      { id: 'd4', areaId: 'a4', name: '吴晓燕', amount: 2400, dueDate: '2027-02-28', paid: 600, note: '' },
+      { id: 'd5', areaId: 'a1', name: '赵德明', amount: 1200, dueDate: '2026-11-30', paid: 1200, note: '已结清' },
+      { id: 'd6', areaId: 'a2', name: '马丽', amount: 900, dueDate: '2027-03-10', paid: 0, note: '' },
+      { id: 'd7', areaId: 'a4', name: '郑大山', amount: 3600, dueDate: '2026-12-20', paid: 1800, note: '' },
+    ],
+    rents: [
+      { id: 'r1', areaId: 'a1', name: '王建国', area: 3.2, rent: 2560, paid: 2000, payAmount: 560, note: '' },
+      { id: 'r2', areaId: 'a1', name: '刘桂兰', area: 2.5, rent: 2000, paid: 2000, payAmount: 0, note: '' },
+      { id: 'r3', areaId: 'a2', name: '张国平', area: 4, rent: 3200, paid: 1600, payAmount: 1600, note: '' },
+      { id: 'r4', areaId: 'a3', name: '李长富', area: 5.6, rent: 4480, paid: 4480, payAmount: 0, note: '' },
+      { id: 'r5', areaId: 'a1', name: '赵德明', area: 2.8, rent: 2240, paid: 0, payAmount: 2240, note: '' },
+      { id: 'r6', areaId: 'a2', name: '陈秀英', area: 1.8, rent: 1440, paid: 1440, payAmount: 0, note: '' },
+      { id: 'r7', areaId: 'a2', name: '孙玉梅', area: 3.4, rent: 2720, paid: 1360, payAmount: 1360, note: '' },
+      { id: 'r8', areaId: 'a3', name: '周文斌', area: 4.2, rent: 3360, paid: 3360, payAmount: 0, note: '' },
+      { id: 'r9', areaId: 'a4', name: '吴晓燕', area: 6, rent: 5400, paid: 2700, payAmount: 2700, note: '' },
+      { id: 'r10', areaId: 'a4', name: '郑大山', area: 5.2, rent: 4160, paid: 4160, payAmount: 0, note: '' },
+    ],
+  }
+
+  // 正式版首次打开是空白的，由使用者自己建片区、录客户；示例数据只在演示版里出现
+  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [] })
+  let data
+  try {
+    const raw = localStorage.getItem(STORE_KEY)
+    const parsed = raw && JSON.parse(raw)
+    if (isDemo) data = JSON.parse(JSON.stringify(seed))
+    else if (parsed && Array.isArray(parsed.areas)) {
+      // 早期试用的机器上存的是示例数据，原样不动会让人以为是自己录的，这里自动清成空白
+      const isUntouchedSeed = JSON.stringify(parsed) === JSON.stringify(seed)
+      data = isUntouchedSeed ? blank() : parsed
+    } else data = blank()
+  } catch {
+    data = isDemo ? JSON.parse(JSON.stringify(seed)) : blank()
+  }
+  // 演示模式每次进入都从干净的演示数据开始
+  if (isDemo) { data = JSON.parse(JSON.stringify(seed)); try { localStorage.setItem(DEMO_KEY, JSON.stringify(data)) } catch {} }
+
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)) } catch {} }
+  const BACKUP_KEY = 'tengnong-last-backup'
+  const lastBackup = () => { try { return localStorage.getItem(BACKUP_KEY) || '' } catch { return '' } }
+  const markBackup = () => { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()) } catch {} }
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  const fmt = (n) => Number.isFinite(+n) ? (+n).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '0'
+  const N = (v) => Number(v) || 0
+  const areaName = (id) => data.areas.find((a) => a.id === id)?.name || '—'
+  const customerName = (id) => data.customers.find((c) => c.id === id)?.name || '—'
+  const age = (b) => {
+    if (!b) return 0
+    const d = new Date(b), n = new Date()
+    if (isNaN(d.getTime())) return 0
+    let a = n.getFullYear() - d.getFullYear()
+    if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--
+    return Math.max(0, a)
+  }
+  const monthNow = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+  const v = (id) => (document.getElementById(id)?.value ?? '').trim()
+
+  /* ---------- 图标 ---------- */
+  const P = {
+    leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    contract: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    water: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+    bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    debt: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+    rent: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+    home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    left: '<path d="m15 18-6-6 6-6"/>',
+    right: '<path d="m9 18 6-6-6-6"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    check: '<path d="m20 6-11 11-5-5"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    swap: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
+  }
+  const ic = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`
+
+  /* ---------- 导航状态 ---------- */
+  let stack = [{ type: 'home' }]
+  let sheet = null
+  let confirmBox = null
+  let toastMsg = ''
+  let query = ''
+  let toastTimer = null
+  let NAV = []
+  let ACT = []
+  const I = (view) => `data-i="${NAV.push(view) - 1}"`
+  const A = (fn) => `data-a="${ACT.push(fn) - 1}"`
+  const cur = () => stack[stack.length - 1]
+  const nav = (view) => { stack.push(view); query = ''; render() }
+  const back = () => { if (stack.length > 1) stack.pop(); render() }
+  const goHome = () => { stack = [{ type: 'home' }]; query = ''; render() }
+  const toast = (m) => {
+    toastMsg = m; render()
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => { toastMsg = ''; const t = document.querySelector('.toast'); if (t) t.remove() }, 1800)
+  }
+
+  /* ---------- 通用片段 ---------- */
+  const empty = (text = '暂无数据，点右下角 + 添加', addFn) => `
+    <div class="empty-state">
+      <div class="empty-illustration" aria-hidden="true">
+        <svg viewBox="0 0 120 100" width="112" height="94">
+          <ellipse cx="60" cy="88" rx="42" ry="5" fill="#dce6da"/>
+          <path d="M60 80 C60 55 44 40 30 34 C34 58 44 72 60 80Z" fill="#cfe4d2"/>
+          <path d="M60 80 C60 50 78 34 94 28 C90 56 78 72 60 80Z" fill="#b8d9bc"/>
+          <path d="M60 82 L60 44" stroke="#2f7d4f" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="36" r="7" fill="#c9962a" opacity=".9"/>
+        </svg>
+      </div>
+      <p>${esc(text)}</p>
+      ${addFn ? `<button class="text-btn" ${A(addFn)}>${ic('plus', 16)} 现在添加</button>` : ''}
+    </div>`
+
+  const searchBar = (placeholder) => `
+    <div class="search-bar">${ic('search', 18)}
+      <input id="searchInput" value="${esc(query)}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"/>
+      ${query ? `<button class="clear-btn" ${A(() => { query = ''; rerenderFocus() })}>${ic('x', 14)}</button>` : ''}
+    </div>`
+
+  const listItem = ({ title, subtitle, meta, tone = '', badge, iconName, go, act }) => `
+    <button class="list-item" ${go ? I(go) : act ? A(act) : ''}>
+      <span class="list-icon">${ic(iconName || 'pin', 20)}</span>
+      <span class="list-main">
+        <span class="list-title">${esc(title)}</span>
+        ${subtitle ? `<span class="list-subtitle">${esc(subtitle)}</span>` : ''}
+      </span>
+      <span class="list-right">
+        ${badge ? `<span class="badge">${esc(badge)}</span>` : ''}
+        ${meta ? `<span class="list-meta ${tone ? 'tone-' + tone : ''}">${esc(meta)}</span>` : ''}
+      </span>
+      <span class="list-chevron">${ic('right', 18)}</span>
+    </button>`
+
+  const field = (label, value, hl) => `<div class="field"><span class="field-label">${esc(label)}</span><span class="field-value ${hl ? 'hl' : ''}">${esc(value ?? '—')}</span></div>`
+  const fab = (fn) => `<button class="fab" ${A(fn)} aria-label="添加">${ic('plus', 26)}</button>`
+  const input = (id, label, value, opts = {}) => `
+    <label class="input-field"><span class="input-label">${esc(label)}${opts.required ? '<em>*</em>' : ''}</span>
+      ${opts.options
+        ? `<select id="${id}">${opts.options.map((o) => `<option value="${esc(o)}" ${String(value) === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+        : `<input id="${id}" type="${opts.type || 'text'}" value="${esc(value ?? '')}" placeholder="${esc(opts.placeholder || '')}"/>`}
+    </label>`
+  const saveBar = (saveFn, cancelFn, delFn, saveLabel = '保存') => `<div class="save-bar">
+      ${delFn ? `<button class="danger-btn" ${A(delFn)}>删除</button>` : ''}
+      <button class="ghost-btn" ${A(cancelFn)}>取消</button>
+      <button class="primary-btn" ${A(saveFn)}>${esc(saveLabel)}</button>
+    </div>`
+
+  /* ---------- 各页面 ---------- */
+
+  function viewHome() {
+    const debtLeft = data.debts.reduce((s, d) => s + Math.max(0, N(d.amount) - N(d.paid)), 0)
+    const rentLeft = data.rents.reduce((s, r) => s + Math.max(0, N(r.rent) - N(r.paid)), 0)
+    const mods = [
+      { name: '合同管理', desc: '租入 / 租出 / 调地', icon: 'contract', tone: 'green', go: { type: 'contractHub' } },
+      { name: '客户信息', desc: '按片区建档', icon: 'users', tone: 'blue', go: { type: 'areaList', module: 'customer' } },
+      { name: '水费管理', desc: '每月用水记录', icon: 'water', tone: 'rose', go: { type: 'areaList', module: 'water' } },
+      { name: '电费管理', desc: '每月用电记录', icon: 'bolt', tone: 'amber', go: { type: 'areaList', module: 'electric' } },
+      { name: '欠账管理', desc: '欠款与还款', icon: 'debt', tone: 'orange', go: { type: 'areaList', module: 'debt' } },
+      { name: '地租管理', desc: '应收应付明细', icon: 'rent', tone: 'slate', go: { type: 'areaList', module: 'rent' } },
+    ]
+    return {
+      title: isDemo ? '腾农花卉 · 演示' : '腾农花卉', tabActive: 'home',
+      body: `
+        ${isDemo ? `<div class="demo-banner">${ic('info', 16)} 演示模式 · 可放心点按 · 随时重来
+          <button ${A(() => { data = JSON.parse(JSON.stringify(seed)); save(); goHome(); toast('已回到演示初始状态') })}>↻ 重来</button></div>` : ''}
+        <div class="brand-hero">
+          <div class="brand-name">腾农花卉</div>
+          <div class="brand-sub">租地 · 客户 · 水电 · 账务 一站式管理</div>
+          <svg class="brand-leaf" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M50 92 C50 55 34 34 14 24 C20 58 32 78 50 92Z" fill="rgba(255,255,255,.28)"/>
+            <path d="M50 92 C50 48 70 26 92 16 C86 58 70 80 50 92Z" fill="rgba(255,255,255,.42)"/>
+            <path d="M50 94 L50 30" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        ${!isDemo && data.areas.length === 0 && data.customers.length === 0 ? `
+        <div class="start-card">
+          <h3>开始使用</h3>
+          <p>第一次用，按三步走就能上手：</p>
+          <ol class="start-steps">
+            <li><b>1</b> 先建一个片区（你的地块名）</li>
+            <li><b>2</b> 在片区里录客户</li>
+            <li><b>3</b> 以后记水电、欠账、地租</li>
+          </ol>
+          <button class="primary-btn" ${A(() => openAreaForm())}>${ic('plus', 18)} 建第一个片区</button>
+        </div>` : ''}
+        <div class="overview">
+          <div class="overview-card"><div class="num">${data.customers.length}</div><div class="lbl">客户总数</div></div>
+          <div class="overview-card"><div class="num warn">${fmt(debtLeft)}</div><div class="lbl">待收欠账(元)</div></div>
+          <div class="overview-card"><div class="num danger">${fmt(rentLeft)}</div><div class="lbl">未付地租(元)</div></div>
+        </div>
+        <div class="section-title"><span>功能模块</span><span>共 ${mods.length} 项</span></div>
+        <div class="module-grid">
+          ${mods.map((m) => `<button class="module-card ${m.tone}" ${I(m.go)}>
+              <span class="m-icon">${ic(m.icon, 24)}</span>
+              <span class="m-name">${m.name}</span>
+              <span class="m-desc">${m.desc}</span>
+            </button>`).join('')}
+        </div>
+        ${isDemo ? '' : `
+        <div class="section-title"><span>数据保管</span></div>
+        <div class="backup-card">
+          <div class="backup-head">
+            <span class="backup-icon">${ic('check', 22)}</span>
+            <div class="backup-head-txt">
+              <strong>换手机、换电脑，数据不丢</strong>
+              <span>${lastBackup() ? `上次保存：${lastBackup().slice(0, 10)}` : '还没保存过，建议现在保存一次'}</span>
+            </div>
+          </div>
+          <div class="backup-actions">
+            <button class="backup-btn primary" ${A(exportData)}>${ic('check', 18)} 一键保存数据</button>
+            <button class="backup-btn" ${A(importData)}>${ic('swap', 18)} 一键恢复数据</button>
+          </div>
+          <p class="backup-hint">换设备前点「保存」，复制那串文字存到微信收藏；换新设备后点「恢复」，把文字粘回来，数据就全回来了。</p>
+        </div>`}
+        <div class="list" style="margin-top:var(--sp-4)">
+          ${listItem({ title: '片区管理', subtitle: '添加 / 删除 / 修改片区名称', iconName: 'pin', go: { type: 'areaManage' } })}
+          ${listItem({ title: '更多设置与说明', iconName: 'info', go: { type: 'about' } })}
+        </div>`,
+    }
+  }
+
+  function viewContractHub() {
+    const count = (k) => data.contracts.filter((c) => c.kind === k).length
+    return {
+      title: '合同管理', subtitle: '租入 · 租出 · 调地',
+      body: `<div class="page-desc">所有合同共用同一套字段：姓名、租地面积、租地时间、到期时间、地租、递增方式。</div>
+        <div class="list">
+          ${listItem({ title: '租入合同', subtitle: '公司租入 / 私人租入', iconName: 'contract', meta: `${count('company') + count('private')} 份`, go: { type: 'contractList', kind: 'company' } })}
+          ${listItem({ title: '租出合同', subtitle: '按片区查看，片区可后期添加', iconName: 'pin', meta: `${count('rent-out')} 份`, go: { type: 'areaList', module: 'rent-out' } })}
+          ${listItem({ title: '调地合同', subtitle: '土地调整记录', iconName: 'swap', meta: `${count('adjust')} 份`, go: { type: 'contractList', kind: 'adjust' } })}
+        </div>`,
+    }
+  }
+
+  const KIND_LABEL = { company: '公司租入', private: '私人租入', 'rent-out': '租出合同', adjust: '调地合同' }
+
+  function viewContractList(view) {
+    const kind = view.kind
+    const isRentIn = kind === 'company' || kind === 'private'
+    const list = data.contracts.filter((c) => c.kind === kind && (!view.areaId || c.areaId === view.areaId))
+    const addFn = () => openContractForm(kind, view.areaId)
+    return {
+      title: KIND_LABEL[kind] || '合同列表', subtitle: view.areaId ? areaName(view.areaId) : undefined,
+      body: `
+        ${isRentIn ? `<div class="tabs">
+          <button class="tab ${kind === 'company' ? 'active' : ''}" ${I({ type: 'contractList', kind: 'company' })}>公司租入</button>
+          <button class="tab ${kind === 'private' ? 'active' : ''}" ${I({ type: 'contractList', kind: 'private' })}>私人租入</button>
+        </div>` : ''}
+        ${searchBar('搜索姓名或备注')}
+        <div class="list">
+          ${list.filter((c) => !query || c.name.includes(query) || (c.note || '').includes(query)).map((c) => listItem({
+            title: c.name, subtitle: `${fmt(c.landArea)} 亩 · ${c.startDate} 至 ${c.endDate}`,
+            meta: `¥${fmt(c.rent)}/年`, go: { type: 'contractDetail', id: c.id },
+          })).join('') || empty('暂无合同', addFn)}
+        </div>`,
+      action: { label: '添加', fn: addFn }, fab: addFn, search: true,
+    }
+  }
+
+  function viewContractDetail(view) {
+    const c = data.contracts.find((x) => x.id === view.id)
+    if (!c) return { title: '合同', body: empty('合同不存在') }
+    return {
+      title: c.name, subtitle: KIND_LABEL[c.kind],
+      action: { label: '编辑', fn: () => openContractForm(c.kind, c.areaId, c.id) },
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${esc(c.name.slice(0, 1))}</span>
+          <div><h2>${esc(c.name)}</h2><p>${KIND_LABEL[c.kind]}${c.areaId ? ' · ' + esc(areaName(c.areaId)) : ''}</p></div></div>
+        <div class="field-list">
+          ${field('姓名', c.name)}${field('租地面积', `${fmt(c.landArea)} 亩`)}
+          ${field('租地时间', c.startDate)}${field('到期时间', c.endDate)}
+          ${field('地租', `¥ ${fmt(c.rent)} / 年`, true)}${field('如何递增', c.escalation)}
+          ${c.note ? field('备注', c.note) : ''}
+        </div>`,
+    }
+  }
+
+  const AREA_MODULE = {
+    customer: { title: '客户信息', target: (a) => ({ type: 'customerList', areaId: a.id }), count: (id) => data.customers.filter((c) => c.areaId === id).length },
+    water: { title: '水费管理', target: (a) => ({ type: 'utilityCustomers', module: 'water', areaId: a.id }), count: (id) => data.water.filter((r) => r.areaId === id).length },
+    electric: { title: '电费管理', target: (a) => ({ type: 'utilityCustomers', module: 'electric', areaId: a.id }), count: (id) => data.electric.filter((r) => r.areaId === id).length },
+    debt: { title: '欠账管理', target: (a) => ({ type: 'debtList', areaId: a.id }), count: (id) => data.debts.filter((r) => r.areaId === id).length },
+    rent: { title: '地租管理', target: (a) => ({ type: 'rentList', areaId: a.id }), count: (id) => data.rents.filter((r) => r.areaId === id).length },
+    'rent-out': { title: '租出合同', target: (a) => ({ type: 'contractList', kind: 'rent-out', areaId: a.id }), count: (id) => data.contracts.filter((c) => c.kind === 'rent-out' && c.areaId === id).length },
+  }
+
+  function viewAreaList(view) {
+    const mod = AREA_MODULE[view.module]
+    const addFn = () => openAreaForm()
+    return {
+      title: mod.title, subtitle: '选择片区',
+      tabActive: view.module === 'customer' ? 'customer' : view.module === 'debt' ? 'debt' : view.module === 'rent' ? 'rent' : undefined,
+      body: `
+        <div class="page-desc">片区可后期自行添加、删除或修改名称，各模块共用。</div>
+        <div class="list">
+          ${data.areas.map((a) => listItem({
+            title: a.name, subtitle: a.note || '暂无备注', meta: `${mod.count(a.id)} 条`,
+            iconName: 'pin', go: mod.target(a),
+          })).join('') || empty('还没有片区，点右下角 + 添加', addFn)}
+        </div>`,
+      action: { label: '管理', fn: () => { sheet = { type: 'areaManage' }; render() } }, fab: addFn,
+    }
+  }
+
+  function viewCustomerList(view) {
+    const list = data.customers.filter((c) => c.areaId === view.areaId)
+    const addFn = () => openCustomerForm(view.areaId)
+    return {
+      title: '客户信息', subtitle: areaName(view.areaId), tabActive: 'customer',
+      body: `
+        ${searchBar('搜索姓名 / 住址')}
+        <div class="list">
+          ${list.filter((c) => !query || c.name.includes(query) || c.address.includes(query)).map((c) => listItem({
+            title: c.name, subtitle: `${c.gender} · ${age(c.birthday)} 岁 · ${fmt(c.landArea)} 亩`,
+            iconName: 'users', go: { type: 'customerDetail', id: c.id },
+          })).join('') || empty('该片区暂无客户', addFn)}
+        </div>`,
+      fab: addFn, search: true,
+    }
+  }
+
+  function viewCustomerDetail(view) {
+    const c = data.customers.find((x) => x.id === view.id)
+    if (!c) return { title: '客户', body: empty('客户不存在') }
+    return {
+      title: c.name, subtitle: '客户档案',
+      action: { label: '编辑', fn: () => openCustomerForm(c.areaId, c.id) },
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${esc(c.name.slice(0, 1))}</span>
+          <div><h2>${esc(c.name)}</h2><p>${esc(c.gender)} · ${age(c.birthday)} 岁 · ${esc(areaName(c.areaId))}</p></div></div>
+        <div class="field-list">
+          ${field('姓名', c.name)}${field('性别', c.gender)}${field('出生年月日', c.birthday || '—')}
+          ${field('年龄', `${age(c.birthday)} 岁`, true)}${field('家庭住址', c.address)}
+          ${field('所在片区', areaName(c.areaId))}${field('租种面积', `${fmt(c.landArea)} 亩`, true)}
+        </div>`,
+    }
+  }
+
+  function viewUtilityCustomers(view) {
+    const isWater = view.module === 'water'
+    const list = data.customers.filter((c) => c.areaId === view.areaId)
+    return {
+      title: isWater ? '水费管理' : '电费管理', subtitle: areaName(view.areaId),
+      body: `
+        <div class="page-desc">选择客户，查看其每月${isWater ? '水费' : '电费'}记录。</div>
+        ${searchBar('搜索客户姓名')}
+        <div class="list">
+          ${list.filter((c) => !query || c.name.includes(query)).map((c) => {
+            const recs = data[isWater ? 'water' : 'electric'].filter((r) => r.customerId === c.id)
+            const total = recs.reduce((s, r) => s + N(r.amount), 0)
+            return listItem({
+              title: c.name, subtitle: `${recs.length} 个月记录`, meta: `¥${fmt(total)}`,
+              iconName: isWater ? 'water' : 'bolt',
+              go: { type: 'utilityMonths', module: view.module, areaId: view.areaId, customerId: c.id },
+            })
+          }).join('') || empty('该片区暂无客户')}
+        </div>`,
+      search: true,
+    }
+  }
+
+  function viewUtilityMonths(view) {
+    const isWater = view.module === 'water'
+    const key = isWater ? 'water' : 'electric'
+    const list = data[key].filter((r) => r.customerId === view.customerId).sort((a, b) => b.month.localeCompare(a.month))
+    const total = list.reduce((s, r) => s + N(r.amount), 0)
+    const addFn = () => openUtilityForm(view.module, view.areaId, view.customerId)
+    return {
+      title: `${customerName(view.customerId)} · ${isWater ? '水费' : '电费'}`, subtitle: areaName(view.areaId),
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${ic(isWater ? 'water' : 'bolt', 24)}</span>
+          <div><h2>累计 ¥ ${fmt(total)}</h2><p>共 ${list.length} 个月记录</p></div></div>
+        <div class="section-title"><span>每月明细</span></div>
+        <div class="list">
+          ${list.map((r) => listItem({
+            title: r.month, subtitle: r.note || `${isWater ? '水费' : '电费'}记录`,
+            meta: `¥ ${fmt(r.amount)}`, tone: 'green', iconName: 'calendar',
+            act: () => openUtilityForm(view.module, view.areaId, view.customerId, r.month, r.id),
+          })).join('') || empty(`暂无${isWater ? '水费' : '电费'}记录，点右下角 + 添加`, addFn)}
+        </div>`,
+      fab: addFn,
+    }
+  }
+
+  function viewDebtList(view) {
+    const list = data.debts.filter((d) => d.areaId === view.areaId)
+    const addFn = () => openDebtForm(view.areaId)
+    return {
+      title: '欠账管理', subtitle: areaName(view.areaId), tabActive: 'debt',
+      body: `
+        ${searchBar('搜索姓名')}
+        <div class="list">
+          ${list.filter((d) => !query || d.name.includes(query)).map((d) => {
+            const left = Math.max(0, N(d.amount) - N(d.paid))
+            return listItem({
+              title: d.name, subtitle: `约定 ${d.dueDate || '未定'} · 已还 ¥${fmt(d.paid)}`,
+              meta: left > 0 ? `下欠 ¥${fmt(left)}` : '已结清', tone: left > 0 ? 'red' : 'green',
+              iconName: 'debt', go: { type: 'debtDetail', id: d.id },
+            })
+          }).join('') || empty('该片区暂无欠账', addFn)}
+        </div>`,
+      fab: addFn, search: true,
+    }
+  }
+
+  function viewDebtDetail(view) {
+    const d = data.debts.find((x) => x.id === view.id)
+    if (!d) return { title: '欠账', body: empty('记录不存在') }
+    const left = Math.max(0, N(d.amount) - N(d.paid))
+    const recordPay = () => { sheet = { type: 'debtPay', id: d.id, amount: Math.max(0, N(d.amount) - N(d.paid)) }; render() }
+    return {
+      title: d.name, subtitle: '欠账明细',
+      action: { label: '编辑', fn: () => openDebtForm(d.areaId, d.id) },
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${ic('debt', 24)}</span>
+          <div><h2>${left > 0 ? `下欠 ¥ ${fmt(left)}` : '已结清'}</h2><p>${esc(areaName(d.areaId))} · ${esc(d.name)}</p></div></div>
+        <div class="field-list">
+          ${field('姓名', d.name)}${field('欠账金额', `¥ ${fmt(d.amount)}`, true)}
+          ${field('约定还款时间', d.dueDate || '—')}${field('已还金额', `¥ ${fmt(d.paid)}`)}
+          ${field('下欠金额', `¥ ${fmt(left)}`, true)}${d.note ? field('备注', d.note) : ''}
+        </div>
+        <div class="calc-tip">${ic('info', 16)} 下欠金额 = 欠账金额 − 已还金额，自动计算</div>
+        ${left > 0 ? `<button class="primary-btn" style="width:100%;margin-top:16px" ${A(recordPay)}>记录还款</button>` : ''}`,
+    }
+  }
+
+  function viewRentList(view) {
+    const list = data.rents.filter((r) => r.areaId === view.areaId)
+    const addFn = () => openRentForm(view.areaId)
+    return {
+      title: '地租管理', subtitle: areaName(view.areaId),
+      body: `
+        ${searchBar('搜索姓名')}
+        <div class="list">
+          ${list.filter((r) => !query || r.name.includes(query)).map((r) => {
+            const unpaid = Math.max(0, N(r.rent) - N(r.paid))
+            const owe = Math.max(0, N(r.rent) - N(r.paid) - N(r.payAmount))
+            return listItem({
+              title: r.name, subtitle: `${fmt(r.area)} 亩 · 地租 ¥${fmt(r.rent)} · 已付 ¥${fmt(r.paid)}`,
+              meta: unpaid > 0 ? `未付 ¥${fmt(unpaid)}` : '已付清', tone: unpaid > 0 ? 'orange' : 'green',
+              badge: N(r.payAmount) > 0 ? `待收 ¥${fmt(N(r.payAmount))}` : '',
+              iconName: 'rent', go: { type: 'rentDetail', id: r.id },
+            })
+          }).join('') || empty('该片区暂无地租记录', addFn)}
+        </div>`,
+      fab: addFn, search: true,
+    }
+  }
+
+  function viewRentDetail(view) {
+    const r = data.rents.find((x) => x.id === view.id)
+    if (!r) return { title: '地租', body: empty('记录不存在') }
+    const unpaid = Math.max(0, N(r.rent) - N(r.paid))
+    const owe = Math.max(0, N(r.rent) - N(r.paid) - N(r.payAmount))
+    const confirmPay = () => {
+      if (N(r.payAmount) <= 0) return toast('请先填写本次付多少')
+      r.paid = N(r.paid) + N(r.payAmount); r.payAmount = 0; save(); toast('已确认收款 ¥' + fmt(N(r.paid)))
+    }
+    return {
+      title: r.name, subtitle: '地租明细',
+      action: { label: '编辑', fn: () => openRentForm(r.areaId, r.id) },
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${ic('rent', 24)}</span>
+          <div><h2>${unpaid > 0 ? `未付 ¥ ${fmt(unpaid)}` : '已付清'}</h2><p>${esc(areaName(r.areaId))} · ${fmt(r.area)} 亩</p></div></div>
+        <div class="field-list">
+          ${field('姓名', r.name)}${field('面积', `${fmt(r.area)} 亩`)}
+          ${field('地租', `¥ ${fmt(r.rent)}`, true)}${field('已付', `¥ ${fmt(r.paid)}`)}
+          ${field('未付', `¥ ${fmt(unpaid)}`, true)}${field('付多少', `¥ ${fmt(r.payAmount)}`)}
+          ${field('欠多少', `¥ ${fmt(owe)}`, true)}${r.note ? field('备注', r.note) : ''}
+        </div>
+        <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款</div>
+        ${N(r.payAmount) > 0 ? `<button class="primary-btn" style="width:100%;margin-top:16px" ${A(confirmPay)}>${ic('check', 18)} 确认收款 ¥${fmt(r.payAmount)}</button>` : ''}`,
+    }
+  }
+
+  function viewAreaManage() {
+    return {
+      title: '片区管理', subtitle: '添加 / 改名 / 删除',
+      body: `
+        <div class="page-desc">片区由各模块共用，修改后所有模块同步。删除片区不会删除其下的记录。</div>
+        <div class="list">
+          ${data.areas.map((a) => `
+            <div class="area-card">
+              <span class="list-icon">${ic('pin', 20)}</span>
+              <div class="area-info"><h3>${esc(a.name)}</h3><p>${esc(a.note || '暂无备注')}</p></div>
+              <button class="mini-btn" ${A(() => openAreaForm(a.id))}>改名</button>
+              <button class="mini-btn danger" ${A(() => askDelete(a.name, () => {
+                data.areas = data.areas.filter((x) => x.id !== a.id); save(); render(); toast('已删除片区')
+              }))}>删除</button>
+            </div>`).join('') || empty('还没有片区', () => openAreaForm())}
+        </div>`,
+      fab: () => openAreaForm(), action: { label: '添加', fn: () => openAreaForm() },
+    }
+  }
+
+  /* ---------- 备份 / 迁移 ---------- */
+  const backupPayload = () => ({
+    app: 'tengnong-flower', version: 1, exportedAt: new Date().toISOString(), data,
+  })
+
+  const bytesToB64 = (bytes) => {
+    let bin = ''
+    bytes.forEach((b) => { bin += String.fromCharCode(b) })
+    return btoa(bin)
+  }
+  const b64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+
+  // 生成备份码：先 gzip 压缩再转文字，长度约为原来的 1/5，方便存微信收藏 / 发给自己
+  const backupCode = async () => {
+    const text = JSON.stringify(backupPayload())
+    const raw = new TextEncoder().encode(text)
+    // 支持压缩时用 gzip（TN2），老设备不支持则回退到不压缩（TN1）
+    if (typeof CompressionStream !== 'undefined') {
+      try {
+        const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))
+        const gz = new Uint8Array(await new Response(stream).arrayBuffer())
+        return 'TN2:' + bytesToB64(gz)
+      } catch {}
+    }
+    return 'TN1:' + bytesToB64(raw)
+  }
+
+  // 兼容 http 环境的复制方法
+  const copyText = async (text) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text)
+        return true
+      }
+    } catch {}
+    // 兜底：老方法，http 下也能用
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'
+      document.body.appendChild(ta)
+      ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length)
+      const ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+      return ok
+    } catch { return false }
+  }
+
+  // 一键保存：把备份码显示出来让用户复制（压缩是异步的）
+  const exportData = async () => {
+    toast('正在生成备份码…')
+    const code = await backupCode()
+    markBackup()
+    sheet = { type: 'backup', code }
+    render()
+  }
+
+  // 解析备份码，成功返回数据对象，失败返回 null；兼容 TN1/TN2/裸 JSON
+  const parseBackupCode = async (code) => {
+    try {
+      const raw = String(code || '').trim()
+      if (!raw) return null
+      let json = ''
+      if (raw.startsWith('TN2:')) {
+        if (typeof DecompressionStream === 'undefined') return null
+        const stream = new Blob([b64ToBytes(raw.slice(4))]).stream().pipeThrough(new DecompressionStream('gzip'))
+        const bytes = new Uint8Array(await new Response(stream).arrayBuffer())
+        json = new TextDecoder().decode(bytes)
+      } else if (raw.startsWith('TN1:')) {
+        json = new TextDecoder().decode(b64ToBytes(raw.slice(4)))
+      } else {
+        json = raw
+      }
+      const parsed = JSON.parse(json)
+      const d = parsed && parsed.data ? parsed.data : parsed
+      return d && Array.isArray(d.areas) ? d : null
+    } catch { return null }
+  }
+
+  // 一键恢复：弹出粘贴框，让用户粘贴备份码
+  const importData = () => {
+    sheet = { type: 'restore' }
+    render()
+  }
+
+  // 确认粘贴的备份码有效后，走覆盖确认（解压是异步的）
+  const confirmRestore = async () => {
+    const code = v('restoreCode')
+    if (!code.trim()) return toast('请先粘贴备份码')
+    toast('正在检查备份码…')
+    const d = await parseBackupCode(code)
+    if (!d) return toast('备份码不对或设备不支持解压，请检查是否复制完整')
+    const counts = `${(d.customers || []).length} 位客户 / ${(d.contracts || []).length} 份合同 / ${(d.areas || []).length} 个片区`
+    confirmBox = {
+      title: '用这份备份恢复数据？',
+      tip: `备份内容：${counts}。恢复后当前数据将被替换。`,
+      icon: 'swap',
+      okText: '确认恢复',
+      danger: false,
+      fn: () => {
+        data = {
+          areas: d.areas || [], customers: d.customers || [], contracts: d.contracts || [],
+          water: d.water || [], electric: d.electric || [], debts: d.debts || [], rents: d.rents || [],
+        }
+        save(); stack = [{ type: 'home' }]; sheet = null; render(); toast('数据已恢复')
+      },
+    }
+    sheet = null
+    render()
+  }
+
+  function viewAbout() {
+    const today = new Date().toISOString().slice(0, 10)
+    const resetDemo = () => { data = JSON.parse(JSON.stringify(seed)); save(); goHome(); toast('已回到演示初始状态') }
+    return {
+      title: '关于与数据', subtitle: '备份 · 迁移 · 数据管理',
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${ic('leaf', 24)}</span>
+          <div><h2>腾农花卉</h2><p>本地数据 · 无需联网 · ${isDemo ? '演示模式' : '正式版'}</p></div></div>
+        <div class="field-list">
+          ${field('版本', '1.0')}${field('数据存储', isDemo ? '演示数据（不碰真实数据）' : '仅保存在本手机，不上传')}
+          ${field('客户', `${data.customers.length} 位`)}${field('合同', `${data.contracts.length} 份`)}
+          ${field('片区', `${data.areas.length} 个`)}${field('今日', today)}
+        </div>
+        ${isDemo ? `<div class="section-title"><span>演示操作</span></div>
+        <div class="list">
+          ${listItem({ title: '回到演示初始状态', subtitle: '录坏了一条，点这里从头重来', iconName: 'info', act: resetDemo })}
+        </div>` : `
+        <div class="section-title"><span>数据保管</span></div>
+        <div class="calc-tip">${ic('info', 16)} 换设备前，回到首页点「一键保存数据」，复制那串文字存到微信收藏；换新设备后点「一键恢复数据」，把文字粘回来即可。</div>
+        <div class="list">
+          ${listItem({ title: '一键保存数据', subtitle: lastBackup() ? `上次保存：${lastBackup().slice(0, 10)}` : '还没保存过，建议保存一次', iconName: 'check', act: exportData })}
+          ${listItem({ title: '一键恢复数据', subtitle: '把之前存的备份码粘回来，数据全回来', iconName: 'swap', act: importData })}
+        </div>
+        <div class="section-title"><span>数据操作</span></div>
+        <div class="list">
+          ${listItem({ title: '清空全部数据', subtitle: '删除所有客户、合同与账务记录', iconName: 'trash', act: () => askDelete('当前所有数据', () => {
+            data = blank(); save(); goHome(); toast('已清空数据')
+          }) })}
+        </div>`}
+        <div class="calc-tip" style="margin-top:16px">${ic('info', 16)} 数据存在本机浏览器，不上传任何服务器，也没有会员和年费。</div>`,
+    }
+  }
+
+  /* ---------- 表单弹层 ---------- */
+  const openAreaForm = (id) => {
+    const a = data.areas.find((x) => x.id === id)
+    sheet = { type: 'areaForm', id, name: a?.name || '', note: a?.note || '' }; render()
+  }
+  const openCustomerForm = (areaId, id) => {
+    const c = data.customers.find((x) => x.id === id)
+    sheet = { type: 'customerForm', areaId, id, name: c?.name || '', gender: c?.gender || '男', birthday: c?.birthday || '', address: c?.address || '', landArea: c?.landArea ?? '' }; render()
+  }
+  const openContractForm = (kind, areaId, id) => {
+    const c = data.contracts.find((x) => x.id === id)
+    sheet = { type: 'contractForm', kind, areaId, id, name: c?.name || '', landArea: c?.landArea ?? '', startDate: c?.startDate || '', endDate: c?.endDate || '', rent: c?.rent ?? '', escalation: c?.escalation || '', note: c?.note || '' }; render()
+  }
+  const openUtilityForm = (module, areaId, customerId, month, id) => {
+    const r = data[module === 'water' ? 'water' : 'electric'].find((x) => x.id === id)
+    sheet = { type: 'utilityForm', module, key: module === 'water' ? 'water' : 'electric', areaId, customerId, id, month: r?.month || month || monthNow(), amount: r?.amount ?? '', note: r?.note || '' }; render()
+  }
+  const openDebtForm = (areaId, id) => {
+    const d = data.debts.find((x) => x.id === id)
+    sheet = { type: 'debtForm', areaId, id, name: d?.name || '', amount: d?.amount ?? '', dueDate: d?.dueDate || '', paid: d?.paid ?? 0, note: d?.note || '' }; render()
+  }
+  const openRentForm = (areaId, id) => {
+    const r = data.rents.find((x) => x.id === id)
+    sheet = { type: 'rentForm', areaId, id, name: r?.name || '', area: r?.area ?? '', rent: r?.rent ?? '', paid: r?.paid ?? 0, payAmount: r?.payAmount ?? 0, note: r?.note || '' }; render()
+  }
+  const askDelete = (name, fn) => { confirmBox = { name, fn }; render() }
+
+  function sheetHTML() {
+    if (!sheet) return ''
+    let title = '', body = ''
+    const s = sheet
+    const close = () => { sheet = null; render() }
+
+    if (s.type === 'areaForm') {
+      title = s.id ? '修改片区' : '添加片区'
+      body = `${input('f_name', '片区名称 *', s.name, { required: true, placeholder: '如：一分地片区' })}
+        ${input('f_note', '备注', s.note, { placeholder: '如：东边大棚一带' })}
+        ${saveBar(() => {
+          const name = v('f_name'); if (!name) return toast('请填写片区名称')
+          if (s.id) { const a = data.areas.find((x) => x.id === s.id); a.name = name; a.note = v('f_note') }
+          else data.areas.unshift({ id: uid(), name, note: v('f_note') })
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.name, () => {
+          data.areas = data.areas.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'areaManage') {
+      title = '管理片区'
+      body = `<div class="page-desc">修改片区名称后，各模块同步显示新名称。</div>
+        <div class="list">${data.areas.map((a) => `
+          <div class="area-card">
+            <span class="list-icon">${ic('pin', 20)}</span>
+            <div class="area-info"><h3>${esc(a.name)}</h3><p>${esc(a.note || '暂无备注')}</p></div>
+            <button class="mini-btn" ${A(() => openAreaForm(a.id))}>改名</button>
+            <button class="mini-btn danger" ${A(() => askDelete(a.name, () => {
+              data.areas = data.areas.filter((x) => x.id !== a.id); save(); render(); toast('已删除片区')
+            }))}>删除</button>
+          </div>`).join('') || empty('还没有片区')}</div>
+        <div style="margin-top:16px">${saveBar(() => openAreaForm(), close, null, '添加片区')}</div>`
+    } else if (s.type === 'customerForm') {
+      title = s.id ? '编辑客户' : '添加客户'
+      body = `
+        ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '客户姓名' })}
+        <div class="form-row">${input('f_gender', '性别', s.gender, { options: ['男', '女'] })}${input('f_birthday', '出生年月日', s.birthday, { type: 'date' })}</div>
+        <div class="calc-tip">${ic('info', 16)} 年龄根据出生年月日自动计算</div>
+        ${input('f_address', '家庭住址', s.address, { placeholder: '详细住址' })}
+        ${input('f_area', '所在片区', areaName(s.areaId), { options: data.areas.map((a) => a.name) })}
+        ${input('f_land', '租种面积（亩）', s.landArea, { type: 'number', placeholder: '0' })}
+        ${saveBar(() => {
+          const name = v('f_name'); if (!name) return toast('请填写姓名')
+          const area = data.areas.find((a) => a.name === v('f_area'))
+          const patch = { name, gender: v('f_gender'), birthday: v('f_birthday'), address: v('f_address'), areaId: area?.id || s.areaId, landArea: N(v('f_land')) }
+          if (s.id) Object.assign(data.customers.find((x) => x.id === s.id), patch)
+          else data.customers.unshift({ id: uid(), ...patch })
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.name, () => {
+          data.customers = data.customers.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'contractForm') {
+      title = s.id ? '编辑合同' : `添加${KIND_LABEL[s.kind] || '合同'}`
+      const needArea = s.kind === 'rent-out'
+      body = `
+        ${needArea ? input('f_area', '所在片区', areaName(s.areaId), { options: data.areas.map((a) => a.name) }) : ''}
+        ${input('f_name', '姓名 / 单位 *', s.name, { required: true, placeholder: '姓名或单位名称' })}
+        ${input('f_land', '租地面积（亩）', s.landArea, { type: 'number', placeholder: '0' })}
+        <div class="form-row">${input('f_start', '租地时间', s.startDate, { type: 'date' })}${input('f_end', '到期时间', s.endDate, { type: 'date' })}</div>
+        ${input('f_rent', '地租（元/年）', s.rent, { type: 'number', placeholder: '0' })}
+        ${input('f_esc', '如何递增', s.escalation, { placeholder: '如：每年递增 5%' })}
+        ${input('f_note', '备注', s.note, { placeholder: '选填' })}
+        ${saveBar(() => {
+          const name = v('f_name'); if (!name) return toast('请填写姓名')
+          const area = data.areas.find((a) => a.name === v('f_area'))
+          const patch = { kind: s.kind, name, landArea: N(v('f_land')), startDate: v('f_start'), endDate: v('f_end'), rent: N(v('f_rent')), escalation: v('f_esc'), note: v('f_note'), ...(needArea ? { areaId: area?.id || s.areaId } : {}) }
+          if (s.id) Object.assign(data.contracts.find((x) => x.id === s.id), patch)
+          else data.contracts.unshift({ id: uid(), ...patch })
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.name, () => {
+          data.contracts = data.contracts.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'utilityForm') {
+      const isWater = s.module === 'water'
+      title = s.id ? `编辑${isWater ? '水费' : '电费'}` : `添加${isWater ? '水费' : '电费'}记录`
+      const custs = data.customers.filter((c) => c.areaId === s.areaId)
+      body = `
+        ${input('f_cust', '客户', customerName(s.customerId), { options: custs.map((c) => c.name) })}
+        ${input('f_month', '月份', s.month, { type: 'month' })}
+        ${input('f_amount', `${isWater ? '水费' : '电费'}金额（元）`, s.amount, { type: 'number', placeholder: '0' })}
+        ${input('f_note', '备注', s.note, { placeholder: '选填' })}
+        ${saveBar(() => {
+          const cust = custs.find((c) => c.name === v('f_cust'))
+          const patch = { areaId: s.areaId, customerId: cust?.id || s.customerId, month: v('f_month'), amount: N(v('f_amount')), note: v('f_note') }
+          if (s.id) Object.assign(data[s.key].find((x) => x.id === s.id), patch)
+          else data[s.key].unshift({ id: uid(), ...patch })
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.month, () => {
+          data[s.key] = data[s.key].filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'debtForm') {
+      title = s.id ? '编辑欠账' : '添加欠账'
+      body = `
+        ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '欠款人姓名' })}
+        ${input('f_amount', '欠账金额（元）', s.amount, { type: 'number', placeholder: '0' })}
+        ${input('f_due', '约定还款时间', s.dueDate, { type: 'date' })}
+        ${input('f_paid', '已还金额（元）', s.paid, { type: 'number', placeholder: '0' })}
+        <div class="calc-tip">${ic('info', 16)} 下欠金额 = 欠账金额 − 已还金额，自动计算</div>
+        ${input('f_note', '备注', s.note, { placeholder: '选填' })}
+        ${saveBar(() => {
+          const name = v('f_name'); if (!name) return toast('请填写姓名')
+          const patch = { areaId: s.areaId, name, amount: N(v('f_amount')), dueDate: v('f_due'), paid: N(v('f_paid')), note: v('f_note') }
+          if (s.id) Object.assign(data.debts.find((x) => x.id === s.id), patch)
+          else data.debts.unshift({ id: uid(), ...patch })
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.name, () => {
+          data.debts = data.debts.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'debtPay') {
+      const d = data.debts.find((x) => x.id === s.id)
+      title = `记录还款${d ? ' · ' + d.name : ''}`
+      body = `
+        <div class="calc-tip">${ic('info', 16)} ${d ? `当前下欠 ¥${fmt(Math.max(0, N(d.amount) - N(d.paid)))}` : ''}</div>
+        ${input('f_pay', '本次还款金额（元）', s.amount, { type: 'number', placeholder: '0' })}
+        ${saveBar(() => {
+          const add = N(v('f_pay'))
+          if (!(add > 0)) return toast('请输入还款金额')
+          if (!d) return toast('记录不存在')
+          d.paid = N(d.paid) + add; save(); close(); toast('已记录还款 ¥' + fmt(add))
+        }, close, null, '确认还款')}`
+    } else if (s.type === 'rentForm') {
+      title = s.id ? '编辑地租' : '添加地租'
+      body = `
+        ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '姓名' })}
+        ${input('f_area', '面积（亩）', s.area, { type: 'number', placeholder: '0' })}
+        ${input('f_rent', '地租（元）', s.rent, { type: 'number', placeholder: '0' })}
+        ${input('f_paid', '已付（元）', s.paid, { type: 'number', placeholder: '0' })}
+        ${input('f_pay', '本次付多少（元）', s.payAmount, { type: 'number', placeholder: '0' })}
+        <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款</div>
+        ${input('f_note', '备注', s.note, { placeholder: '选填' })}
+        ${saveBar(() => {
+          const name = v('f_name'); if (!name) return toast('请填写姓名')
+          const patch = { areaId: s.areaId, name, area: N(v('f_area')), rent: N(v('f_rent')), paid: N(v('f_paid')), payAmount: N(v('f_pay')), note: v('f_note') }
+          if (s.id) Object.assign(data.rents.find((x) => x.id === s.id), patch)
+          else data.rents.unshift({ id: uid(), ...patch })
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.name, () => {
+          data.rents = data.rents.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'backup') {
+      title = '保存数据（备份码）'
+      body = `
+        <div class="calc-tip">${ic('info', 16)} 下面这串文字就是你全部的数据（TN2 开头，已压缩）。点「复制备份码」，粘贴到微信「文件传输助手」发给自己，或存进收藏；换手机后粘贴回来即可恢复。老设备生成的 TN1 开头备份码同样能恢复。</div>
+        <button class="backup-code" ${A(async () => {
+          const ok = await copyText(s.code)
+          toast(ok ? '已复制，去微信收藏粘贴保存' : '复制失败，请长按下面文字手动复制')
+        })}>${ic('copy', 18)} 复制备份码</button>
+        <textarea id="backupText" class="backup-textarea" readonly>${esc(s.code)}</textarea>
+        <div class="calc-tip">如果上面按钮复制不了，就长按这段文字，选「全选 → 复制」。</div>
+        ${saveBar(() => { render(); toast('保存好了，记得把备份码粘贴到微信收藏存起来') }, close, null, '我已存好')}`
+    } else if (s.type === 'restore') {
+      title = '恢复数据'
+      body = `
+        <div class="calc-tip">${ic('info', 16)} 把之前保存的备份码粘贴到下面，点「下一步」就能恢复全部数据。以 TN1: 或 TN2: 开头。</div>
+        <label class="input-field"><span class="input-label">粘贴备份码</span>
+          <textarea id="restoreCode" class="backup-textarea" placeholder="以 TN1: 或 TN2: 开头的那串文字，长按粘贴"></textarea>
+        </label>
+        ${saveBar(confirmRestore, close, null, '下一步')}`
+    }
+    return `<div class="sheet-backdrop" data-bd="1"><div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" ${A(close)} aria-label="关闭">${ic('x', 22)}</button></div>
+      <div class="sheet-body">${body}</div>
+    </div></div>`
+  }
+
+  function renderView() {
+    const view = cur()
+    NAV = []; ACT = []
+    switch (view.type) {
+      case 'home': return viewHome()
+      case 'contractHub': return viewContractHub()
+      case 'contractList': return viewContractList(view)
+      case 'contractDetail': return viewContractDetail(view)
+      case 'areaList': return viewAreaList(view)
+      case 'customerList': return viewCustomerList(view)
+      case 'customerDetail': return viewCustomerDetail(view)
+      case 'utilityCustomers': return viewUtilityCustomers(view)
+      case 'utilityMonths': return viewUtilityMonths(view)
+      case 'debtList': return viewDebtList(view)
+      case 'debtDetail': return viewDebtDetail(view)
+      case 'rentList': return viewRentList(view)
+      case 'rentDetail': return viewRentDetail(view)
+      case 'areaManage': return viewAreaManage()
+      case 'about': return viewAbout()
+      default: return viewHome()
+    }
+  }
+
+  function render() {
+    const p = renderView()
+    const showBack = stack.length > 1
+    const tabbar = `
+      <nav class="tabbar" aria-label="底部导航">
+        ${[
+          { key: 'home', label: '首页', icon: 'home', go: { type: 'home' } },
+          { key: 'customer', label: '客户', icon: 'users', go: { type: 'areaList', module: 'customer' } },
+          { key: 'debt', label: '欠账', icon: 'debt', go: { type: 'areaList', module: 'debt' } },
+          { key: 'rent', label: '地租', icon: 'rent', go: { type: 'areaList', module: 'rent' } },
+        ].map((t) => `<button class="tabbar-item ${p.tabActive === t.key ? 'active' : ''}" ${I(t.go)}>${ic(t.icon, 22)}<span>${t.label}</span></button>`).join('')}
+      </nav>`
+    document.getElementById('app').innerHTML = `
+      <div class="app-shell">
+        <header class="app-header"><div class="header-row">
+          ${showBack ? `<button class="icon-btn" data-back="1" aria-label="返回">${ic('left', 24)}</button>` : ''}
+          <div class="header-titles"><h1>${esc(p.title || '')}</h1>${p.subtitle ? `<p>${esc(p.subtitle)}</p>` : ''}</div>
+          ${p.action ? `<button class="header-action" ${A(p.action.fn)}>${esc(p.action.label)}</button>` : ''}
+        </div></header>
+        <main>${p.body}</main>
+        ${tabbar}
+        ${p.fab ? fab(p.fab) : ''}
+      </div>
+      ${sheetHTML()}
+      ${confirmBox ? `<div class="modal-backdrop"><div class="confirm-modal" role="alertdialog" aria-modal="true">
+        <span class="confirm-icon">${ic(confirmBox.icon || 'trash', 26)}</span>
+        <h3>${esc(confirmBox.title || `确认删除「${confirmBox.name}」？`)}</h3>
+        <p>${esc(confirmBox.tip || '删除后无法恢复，请谨慎操作。')}</p>
+        <div class="confirm-actions">
+          <button class="ghost-btn" data-cancel="1">取消</button>
+          <button class="${confirmBox.danger === false ? 'primary-btn' : 'danger-solid-btn'}" data-confirm="1">${esc(confirmBox.okText || '确认删除')}</button>
+        </div>
+      </div></div>` : ''}
+      ${toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : ''}`
+    bindNav()
+  }
+
+  function rerenderFocus() {
+    const ae = document.activeElement
+    const id = ae?.id, pos = ae?.selectionStart
+    render()
+    if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos) } catch {} } }
+  }
+
+  function bindNav() {
+    document.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('click', () => nav(NAV[+el.dataset.i])))
+    document.querySelectorAll('[data-a]').forEach((el) => el.addEventListener('click', () => ACT[+el.dataset.a]()))
+    const b = document.querySelector('[data-back]')
+    if (b) b.addEventListener('click', back)
+    const cancel = document.querySelector('[data-cancel]')
+    if (cancel) cancel.addEventListener('click', () => { confirmBox = null; render() })
+    const ok = document.querySelector('[data-confirm]')
+    if (ok) ok.addEventListener('click', () => { const fn = confirmBox.fn; confirmBox = null; fn() })
+    const bd = document.querySelector('[data-bd]')
+    if (bd) bd.addEventListener('mousedown', (e) => { if (e.target === bd) { sheet = null; render() } })
+    const search = document.getElementById('searchInput')
+    if (search) search.addEventListener('input', (e) => { query = e.target.value; rerenderFocus() })
+  }
+
+  render()
+
+  // 注册 Service Worker：装好后断网也能打开，桌面图标点开即用
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {})
+    })
+  }
+})()
