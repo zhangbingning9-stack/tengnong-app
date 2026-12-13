@@ -43,58 +43,59 @@
       { id: 't9', kind: 'adjust', name: '陈秀英', landArea: 1.8, startDate: '2025-09-01', endDate: '2026-08-31', rent: 1440, escalation: '按亩均价调整', note: '' },
       { id: 't10', kind: 'adjust', name: '周文斌', landArea: 4.2, startDate: '2026-03-01', endDate: '2027-02-28', rent: 3360, escalation: '地块互换后调整', note: '' },
     ],
+    // 水电费按「抄表读数」记账：本期用量 = 上月度数 − 本月度数；总计 = 用量 × 单价 + 额外费用（含水机费用、损耗）
     water: [
-      { id: 'w1', areaId: 'a1', customerId: 'c1', month: '2026-09', amount: 78, note: '' },
-      { id: 'w2', areaId: 'a1', customerId: 'c1', month: '2026-10', amount: 86, note: '' },
-      { id: 'w3', areaId: 'a1', customerId: 'c1', month: '2026-11', amount: 92, note: '' },
-      { id: 'w4', areaId: 'a1', customerId: 'c2', month: '2026-10', amount: 64, note: '' },
-      { id: 'w5', areaId: 'a1', customerId: 'c2', month: '2026-11', amount: 58, note: '' },
-      { id: 'w6', areaId: 'a1', customerId: 'c6', month: '2026-11', amount: 72, note: '' },
-      { id: 'w7', areaId: 'a2', customerId: 'c3', month: '2026-10', amount: 112, note: '' },
-      { id: 'w8', areaId: 'a2', customerId: 'c3', month: '2026-11', amount: 120, note: '' },
-      { id: 'w9', areaId: 'a2', customerId: 'c4', month: '2026-11', amount: 46, note: '' },
-      { id: 'w10', areaId: 'a2', customerId: 'c7', month: '2026-10', amount: 88, note: '' },
-      { id: 'w11', areaId: 'a3', customerId: 'c5', month: '2026-10', amount: 150, note: '' },
-      { id: 'w12', areaId: 'a3', customerId: 'c8', month: '2026-11', amount: 130, note: '' },
-      { id: 'w13', areaId: 'a4', customerId: 'c9', month: '2026-11', amount: 210, note: '' },
-      { id: 'w14', areaId: 'a4', customerId: 'c10', month: '2026-11', amount: 186, note: '' },
+      { id: 'w1', areaId: 'a1', customerId: 'c1', month: '2026-09', prev: 155, reading: 120, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w2', areaId: 'a1', customerId: 'c1', month: '2026-10', prev: 194, reading: 155, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w3', areaId: 'a1', customerId: 'c1', month: '2026-11', prev: 236, reading: 194, price: 2.2, extra: 5, paid: false, note: '含管网维护费' },
+      { id: 'w4', areaId: 'a1', customerId: 'c2', month: '2026-10', prev: 117, reading: 88, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w5', areaId: 'a1', customerId: 'c2', month: '2026-11', prev: 143, reading: 117, price: 2.2, extra: 0, paid: false, note: '' },
+      { id: 'w6', areaId: 'a1', customerId: 'c6', month: '2026-11', prev: 93, reading: 60, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w7', areaId: 'a2', customerId: 'c3', month: '2026-10', prev: 261, reading: 210, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w8', areaId: 'a2', customerId: 'c3', month: '2026-11', prev: 316, reading: 261, price: 2.2, extra: 0, paid: false, note: '' },
+      { id: 'w9', areaId: 'a2', customerId: 'c4', month: '2026-11', prev: 66, reading: 45, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w10', areaId: 'a2', customerId: 'c7', month: '2026-11', prev: 170, reading: 130, price: 2.2, extra: 0, paid: false, note: '' },
+      { id: 'w11', areaId: 'a3', customerId: 'c5', month: '2026-10', prev: 368, reading: 300, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w12', areaId: 'a3', customerId: 'c8', month: '2026-11', prev: 309, reading: 250, price: 2.2, extra: 0, paid: true, note: '' },
+      { id: 'w13', areaId: 'a4', customerId: 'c9', month: '2026-11', prev: 505, reading: 410, price: 2.2, extra: 10, paid: false, note: '' },
+      { id: 'w14', areaId: 'a4', customerId: 'c10', month: '2026-11', prev: 465, reading: 380, price: 2.2, extra: 0, paid: true, note: '' },
     ],
     electric: [
-      { id: 'e1', areaId: 'a1', customerId: 'c1', month: '2026-09', amount: 198, note: '' },
-      { id: 'e2', areaId: 'a1', customerId: 'c1', month: '2026-10', amount: 210, note: '' },
-      { id: 'e3', areaId: 'a1', customerId: 'c1', month: '2026-11', amount: 248, note: '' },
-      { id: 'e4', areaId: 'a1', customerId: 'c2', month: '2026-10', amount: 138, note: '' },
-      { id: 'e5', areaId: 'a1', customerId: 'c2', month: '2026-11', amount: 152, note: '' },
-      { id: 'e6', areaId: 'a1', customerId: 'c6', month: '2026-11', amount: 176, note: '' },
-      { id: 'e7', areaId: 'a2', customerId: 'c3', month: '2026-10', amount: 305, note: '' },
-      { id: 'e8', areaId: 'a2', customerId: 'c3', month: '2026-11', amount: 320, note: '' },
-      { id: 'e9', areaId: 'a2', customerId: 'c4', month: '2026-11', amount: 124, note: '' },
-      { id: 'e10', areaId: 'a2', customerId: 'c7', month: '2026-10', amount: 268, note: '' },
-      { id: 'e11', areaId: 'a3', customerId: 'c5', month: '2026-11', amount: 175, note: '' },
-      { id: 'e12', areaId: 'a3', customerId: 'c8', month: '2026-10', amount: 244, note: '' },
-      { id: 'e13', areaId: 'a4', customerId: 'c9', month: '2026-11', amount: 410, note: '' },
-      { id: 'e14', areaId: 'a4', customerId: 'c10', month: '2026-11', amount: 368, note: '' },
+      { id: 'e1', areaId: 'a1', customerId: 'c1', month: '2026-09', prev: 919, reading: 820, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e2', areaId: 'a1', customerId: 'c1', month: '2026-10', prev: 1035, reading: 919, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e3', areaId: 'a1', customerId: 'c1', month: '2026-11', prev: 1327, reading: 1035, price: 0.85, extra: 12, paid: false, note: '' },
+      { id: 'e4', areaId: 'a1', customerId: 'c2', month: '2026-10', prev: 802, reading: 640, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e5', areaId: 'a1', customerId: 'c2', month: '2026-11', prev: 981, reading: 802, price: 0.85, extra: 0, paid: false, note: '' },
+      { id: 'e6', areaId: 'a1', customerId: 'c6', month: '2026-11', prev: 707, reading: 500, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e7', areaId: 'a2', customerId: 'c3', month: '2026-10', prev: 1559, reading: 1200, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e8', areaId: 'a2', customerId: 'c3', month: '2026-11', prev: 1935, reading: 1559, price: 0.85, extra: 0, paid: false, note: '' },
+      { id: 'e9', areaId: 'a2', customerId: 'c4', month: '2026-11', prev: 566, reading: 420, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e10', areaId: 'a2', customerId: 'c7', month: '2026-11', prev: 1295, reading: 980, price: 0.85, extra: 0, paid: false, note: '' },
+      { id: 'e11', areaId: 'a3', customerId: 'c5', month: '2026-11', prev: 966, reading: 760, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e12', areaId: 'a3', customerId: 'c8', month: '2026-11', prev: 1387, reading: 1100, price: 0.85, extra: 0, paid: true, note: '' },
+      { id: 'e13', areaId: 'a4', customerId: 'c9', month: '2026-11', prev: 2282, reading: 1800, price: 0.85, extra: 20, paid: false, note: '' },
+      { id: 'e14', areaId: 'a4', customerId: 'c10', month: '2026-11', prev: 1933, reading: 1500, price: 0.85, extra: 0, paid: true, note: '' },
     ],
     debts: [
-      { id: 'd1', areaId: 'a1', name: '王建国', amount: 3000, dueDate: '2026-12-31', paid: 1200, note: '大棚扩建借款' },
-      { id: 'd2', areaId: 'a2', name: '张国平', amount: 1800, dueDate: '2027-01-15', paid: 0, note: '' },
-      { id: 'd3', areaId: 'a3', name: '李长富', amount: 5000, dueDate: '2026-10-01', paid: 3500, note: '已还大部分' },
-      { id: 'd4', areaId: 'a4', name: '吴晓燕', amount: 2400, dueDate: '2027-02-28', paid: 600, note: '' },
-      { id: 'd5', areaId: 'a1', name: '赵德明', amount: 1200, dueDate: '2026-11-30', paid: 1200, note: '已结清' },
-      { id: 'd6', areaId: 'a2', name: '马丽', amount: 900, dueDate: '2027-03-10', paid: 0, note: '' },
-      { id: 'd7', areaId: 'a4', name: '郑大山', amount: 3600, dueDate: '2026-12-20', paid: 1800, note: '' },
+      { id: 'd1', areaId: 'a1', name: '王建国', debtDate: '2026-09-10', amount: 3000, dueDate: '2026-12-31', paid: 1200, note: '大棚扩建借款' },
+      { id: 'd2', areaId: 'a2', name: '张国平', debtDate: '2026-10-05', amount: 1800, dueDate: '2027-01-15', paid: 0, note: '' },
+      { id: 'd3', areaId: 'a3', name: '李长富', debtDate: '2026-06-01', amount: 5000, dueDate: '2026-10-01', paid: 3500, note: '已还大部分' },
+      { id: 'd4', areaId: 'a4', name: '吴晓燕', debtDate: '2026-11-12', amount: 2400, dueDate: '2027-02-28', paid: 600, note: '' },
+      { id: 'd5', areaId: 'a1', name: '赵德明', debtDate: '2026-08-20', amount: 1200, dueDate: '2026-11-30', paid: 1200, note: '已结清' },
+      { id: 'd6', areaId: 'a2', name: '马丽', debtDate: '2026-12-01', amount: 900, dueDate: '2027-03-10', paid: 0, note: '' },
+      { id: 'd7', areaId: 'a4', name: '郑大山', debtDate: '2026-09-28', amount: 3600, dueDate: '2026-12-20', paid: 1800, note: '' },
     ],
     rents: [
-      { id: 'r1', areaId: 'a1', name: '王建国', area: 3.2, rent: 2560, paid: 2000, payAmount: 560, note: '' },
-      { id: 'r2', areaId: 'a1', name: '刘桂兰', area: 2.5, rent: 2000, paid: 2000, payAmount: 0, note: '' },
-      { id: 'r3', areaId: 'a2', name: '张国平', area: 4, rent: 3200, paid: 1600, payAmount: 1600, note: '' },
-      { id: 'r4', areaId: 'a3', name: '李长富', area: 5.6, rent: 4480, paid: 4480, payAmount: 0, note: '' },
-      { id: 'r5', areaId: 'a1', name: '赵德明', area: 2.8, rent: 2240, paid: 0, payAmount: 2240, note: '' },
-      { id: 'r6', areaId: 'a2', name: '陈秀英', area: 1.8, rent: 1440, paid: 1440, payAmount: 0, note: '' },
-      { id: 'r7', areaId: 'a2', name: '孙玉梅', area: 3.4, rent: 2720, paid: 1360, payAmount: 1360, note: '' },
-      { id: 'r8', areaId: 'a3', name: '周文斌', area: 4.2, rent: 3360, paid: 3360, payAmount: 0, note: '' },
-      { id: 'r9', areaId: 'a4', name: '吴晓燕', area: 6, rent: 5400, paid: 2700, payAmount: 2700, note: '' },
-      { id: 'r10', areaId: 'a4', name: '郑大山', area: 5.2, rent: 4160, paid: 4160, payAmount: 0, note: '' },
+      { id: 'r1', areaId: 'a1', name: '王建国', area: 3.2, unitPrice: 800, rent: 2560, escalation: '每年递增 5%', signDate: '2025-01-01', endDate: '2027-12-31', paid: 2000, payAmount: 560, note: '' },
+      { id: 'r2', areaId: 'a1', name: '刘桂兰', area: 2.5, unitPrice: 800, rent: 2000, escalation: '三年不变', signDate: '2025-06-01', endDate: '2028-05-31', paid: 2000, payAmount: 0, note: '' },
+      { id: 'r3', areaId: 'a2', name: '张国平', area: 4, unitPrice: 800, rent: 3200, escalation: '每年递增 3%', signDate: '2025-03-01', endDate: '2028-02-28', paid: 1600, payAmount: 1600, note: '' },
+      { id: 'r4', areaId: 'a3', name: '李长富', area: 5.6, unitPrice: 800, rent: 4480, escalation: '两年不变', signDate: '2024-10-01', endDate: '2026-09-30', paid: 4480, payAmount: 0, note: '' },
+      { id: 'r5', areaId: 'a1', name: '赵德明', area: 2.8, unitPrice: 800, rent: 2240, escalation: '每年递增 5%', signDate: '2026-01-01', endDate: '2028-12-31', paid: 0, payAmount: 2240, note: '' },
+      { id: 'r6', areaId: 'a2', name: '陈秀英', area: 1.8, unitPrice: 800, rent: 1440, escalation: '三年不变', signDate: '2025-09-01', endDate: '2028-08-31', paid: 1440, payAmount: 0, note: '' },
+      { id: 'r7', areaId: 'a2', name: '孙玉梅', area: 3.4, unitPrice: 800, rent: 2720, escalation: '每年递增 4%', signDate: '2025-05-01', endDate: '2026-12-18', paid: 1360, payAmount: 1360, note: '合同即将到期，记得续签' },
+      { id: 'r8', areaId: 'a3', name: '周文斌', area: 4.2, unitPrice: 800, rent: 3360, escalation: '每年递增 3%', signDate: '2026-03-01', endDate: '2028-02-29', paid: 3360, payAmount: 0, note: '' },
+      { id: 'r9', areaId: 'a4', name: '吴晓燕', area: 6, unitPrice: 900, rent: 5400, escalation: '每年递增 4%', signDate: '2026-01-01', endDate: '2028-12-31', paid: 2700, payAmount: 2700, note: '' },
+      { id: 'r10', areaId: 'a4', name: '郑大山', area: 5.2, unitPrice: 800, rent: 4160, escalation: '三年不变', signDate: '2024-06-01', endDate: '2026-05-31', paid: 4160, payAmount: 0, note: '' },
     ],
   }
 
@@ -124,6 +125,28 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   const fmt = (n) => Number.isFinite(+n) ? (+n).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '0'
   const N = (v) => Number(v) || 0
+  // 水电费：用量 = 上月度数 − 本月度数；总计 = 用量 × 单价 + 额外费用（含水机费用、损耗）
+  // 兼容旧备份：老数据只有 amount 字段，没有读数时直接沿用金额
+  const hasReading = (r) => r && (r.reading !== undefined || r.prev !== undefined)
+  const useAmount = (r) => Math.max(0, N(r.prev) - N(r.reading))
+  const utilityTotal = (r) => hasReading(r)
+    ? Math.round((useAmount(r) * N(r.price) + N(r.extra)) * 100) / 100
+    : N(r.amount)
+  // 到期提醒：返回 { label, level }。level = overdue / expired / soon / normal / done
+  // mode 'due'(欠账) 过期显示「已逾期」红色；mode 'expiry'(地租合同到期) 过期显示「已到期」橙色，只作提示
+  const dueInfo = (dateStr, done, mode = 'due') => {
+    if (done) return { label: '已结清', level: 'done' }
+    if (!dateStr) return { label: '未定日期', level: 'normal' }
+    const today = new Date(); today.setHours(0, 0, 0, 0)
+    const d = new Date(dateStr); d.setHours(0, 0, 0, 0)
+    if (isNaN(d.getTime())) return { label: '日期有误', level: 'normal' }
+    const days = Math.round((d - today) / 86400000)
+    if (days < 0) return mode === 'expiry'
+      ? { label: `已到期 ${-days} 天`, level: 'expired' }
+      : { label: `已逾期 ${-days} 天`, level: 'overdue' }
+    if (days <= 7) return { label: days === 0 ? '今天到期' : `${days} 天后到期`, level: 'soon' }
+    return { label: d.toLocaleDateString('zh-CN'), level: 'normal' }
+  }
   const areaName = (id) => data.areas.find((a) => a.id === id)?.name || '—'
   const customerName = (id) => data.customers.find((c) => c.id === id)?.name || '—'
   const age = (b) => {
@@ -174,6 +197,7 @@
   const I = (view) => `data-i="${NAV.push(view) - 1}"`
   const A = (fn) => `data-a="${ACT.push(fn) - 1}"`
   const cur = () => stack[stack.length - 1]
+  // 返回只退回上一页，不直接跳首页
   const nav = (view) => { stack.push(view); query = ''; render() }
   const back = () => { if (stack.length > 1) stack.pop(); render() }
   const goHome = () => { stack = [{ type: 'home' }]; query = ''; render() }
@@ -334,10 +358,10 @@
           <button class="tab ${kind === 'company' ? 'active' : ''}" ${I({ type: 'contractList', kind: 'company' })}>公司租入</button>
           <button class="tab ${kind === 'private' ? 'active' : ''}" ${I({ type: 'contractList', kind: 'private' })}>私人租入</button>
         </div>` : ''}
-        ${searchBar('搜索姓名或备注')}
+        ${searchBar('搜索姓名或电话')}
         <div class="list">
-          ${list.filter((c) => !query || c.name.includes(query) || (c.note || '').includes(query)).map((c) => listItem({
-            title: c.name, subtitle: `${fmt(c.landArea)} 亩 · ${c.startDate} 至 ${c.endDate}`,
+          ${list.filter((c) => !query || c.name.includes(query) || (c.phone || '').includes(query) || (c.note || '').includes(query)).map((c) => listItem({
+            title: c.name, subtitle: `${c.phone ? c.phone + ' · ' : ''}${fmt(c.landArea)} 亩 · ${c.startDate} 至 ${c.endDate}`,
             meta: `¥${fmt(c.rent)}/年`, go: { type: 'contractDetail', id: c.id },
           })).join('') || empty('暂无合同', addFn)}
         </div>`,
@@ -355,7 +379,8 @@
         <div class="detail-head"><span class="detail-avatar">${esc(c.name.slice(0, 1))}</span>
           <div><h2>${esc(c.name)}</h2><p>${KIND_LABEL[c.kind]}${c.areaId ? ' · ' + esc(areaName(c.areaId)) : ''}</p></div></div>
         <div class="field-list">
-          ${field('姓名', c.name)}${field('租地面积', `${fmt(c.landArea)} 亩`)}
+          ${field('姓名', c.name)}${field('联系电话', c.phone || '—')}
+          ${field('租地面积', `${fmt(c.landArea)} 亩`)}
           ${field('租地时间', c.startDate)}${field('到期时间', c.endDate)}
           ${field('地租', `¥ ${fmt(c.rent)} / 年`, true)}${field('如何递增', c.escalation)}
           ${c.note ? field('备注', c.note) : ''}
@@ -424,50 +449,87 @@
     }
   }
 
+  // 找到客户在某水电表下最近一个月抄表记录（按月份倒序取第一条）
+  const latestReading = (key, customerId) =>
+    data[key].filter((r) => r.customerId === customerId).sort((a, b) => b.month.localeCompare(a.month))[0]
+
   function viewUtilityCustomers(view) {
     const isWater = view.module === 'water'
+    const key = isWater ? 'water' : 'electric'
+    const unit = isWater ? '水' : '电'
     const list = data.customers.filter((c) => c.areaId === view.areaId)
+    const addFn = () => {
+      if (!list.length) return toast('请先到「客户信息」添加客户')
+      sheet = { type: 'utilityPick', module: view.module, areaId: view.areaId }; render()
+    }
+    const lastMonth = [...new Set(data[key].filter((r) => r.areaId === view.areaId).map((r) => r.month))].sort().pop() || '—'
     return {
-      title: isWater ? '水费管理' : '电费管理', subtitle: areaName(view.areaId),
+      title: isWater ? '水费管理' : '电费管理', subtitle: `${areaName(view.areaId)} · 最新 ${lastMonth}`,
       body: `
-        <div class="page-desc">选择客户，查看其每月${isWater ? '水费' : '电费'}记录。</div>
+        <div class="page-desc">整片区的${unit}费一目了然。绿色=已交，红色=未交。点客户看每月记录。</div>
         ${searchBar('搜索客户姓名')}
-        <div class="list">
+        ${list.length ? `<div class="utility-head"><span>客户</span><span>上月−本月</span><span>单价</span><span>额外</span><span>总计</span></div>
+        <div class="utility-list">
           ${list.filter((c) => !query || c.name.includes(query)).map((c) => {
-            const recs = data[isWater ? 'water' : 'electric'].filter((r) => r.customerId === c.id)
-            const total = recs.reduce((s, r) => s + N(r.amount), 0)
-            return listItem({
-              title: c.name, subtitle: `${recs.length} 个月记录`, meta: `¥${fmt(total)}`,
-              iconName: isWater ? 'water' : 'bolt',
-              go: { type: 'utilityMonths', module: view.module, areaId: view.areaId, customerId: c.id },
-            })
-          }).join('') || empty('该片区暂无客户')}
-        </div>`,
-      search: true,
+            const r = latestReading(key, c.id)
+            const total = r ? utilityTotal(r) : 0
+            const cellClass = r && !r.paid ? 'unpaid' : 'paid'
+            return `<button class="utility-row ${cellClass}" ${I({ type: 'utilityMonths', module: view.module, areaId: view.areaId, customerId: c.id })}>
+              <span class="u-name">${esc(c.name)}</span>
+              <span class="u-read">${r && hasReading(r) ? `${fmt(r.prev)} − ${fmt(r.reading)} <em>用${fmt(useAmount(r))}</em>` : '—'}</span>
+              <span class="u-price">${r && hasReading(r) ? '¥' + fmt(r.price) : '—'}</span>
+              <span class="u-extra">${r && hasReading(r) ? '¥' + fmt(r.extra) : '—'}</span>
+              <span class="u-total">¥${fmt(total)}</span>
+              <span class="u-status">${r ? (r.paid ? '已交' : '未交') : '未记'}</span>
+            </button>`
+          }).join('')}
+        </div>` : empty('该片区暂无客户，请先到「客户信息」添加客户')}`,
+      fab: addFn,
     }
   }
 
   function viewUtilityMonths(view) {
     const isWater = view.module === 'water'
     const key = isWater ? 'water' : 'electric'
+    const unit = isWater ? '水费' : '电费'
     const list = data[key].filter((r) => r.customerId === view.customerId).sort((a, b) => b.month.localeCompare(a.month))
-    const total = list.reduce((s, r) => s + N(r.amount), 0)
+    const total = list.reduce((s, r) => s + utilityTotal(r), 0)
+    const unpaid = list.filter((r) => !r.paid).reduce((s, r) => s + utilityTotal(r), 0)
     const addFn = () => openUtilityForm(view.module, view.areaId, view.customerId)
     return {
-      title: `${customerName(view.customerId)} · ${isWater ? '水费' : '电费'}`, subtitle: areaName(view.areaId),
+      title: `${customerName(view.customerId)} · ${unit}`, subtitle: areaName(view.areaId),
       body: `
         <div class="detail-head"><span class="detail-avatar">${ic(isWater ? 'water' : 'bolt', 24)}</span>
-          <div><h2>累计 ¥ ${fmt(total)}</h2><p>共 ${list.length} 个月记录</p></div></div>
-        <div class="section-title"><span>每月明细</span></div>
+          <div><h2>累计 ¥ ${fmt(total)}</h2><p>共 ${list.length} 个月记录${unpaid > 0 ? ` · <span style="color:var(--danger)">未交 ¥${fmt(unpaid)}</span>` : ''}</p></div></div>
+        <div class="section-title"><span>每月记录</span><span>点记录可编辑 / 标记交费</span></div>
         <div class="list">
-          ${list.map((r) => listItem({
-            title: r.month, subtitle: r.note || `${isWater ? '水费' : '电费'}记录`,
-            meta: `¥ ${fmt(r.amount)}`, tone: 'green', iconName: 'calendar',
-            act: () => openUtilityForm(view.module, view.areaId, view.customerId, r.month, r.id),
-          })).join('') || empty(`暂无${isWater ? '水费' : '电费'}记录，点右下角 + 添加`, addFn)}
+          ${list.map((r) => {
+            const due = r.paid ? { label: '已交', level: 'done' } : dueInfo(addMonths(r.month, 1) + '-01')
+            return `<div class="utility-month-card ${r.paid ? 'paid' : 'unpaid'}">
+              <button class="um-top" ${A(() => openUtilityForm(view.module, view.areaId, view.customerId, r.month, r.id))}>
+                <span class="um-month">${esc(r.month)}</span>
+                <span class="um-total">¥ ${fmt(utilityTotal(r))}</span>
+                <span class="um-badge ${due.level}">${esc(due.label)}</span>
+              </button>
+              <div class="um-detail">
+                <span>上月 ${fmt(r.prev)} − 本月 ${fmt(r.reading)} = 用${fmt(useAmount(r))}</span>
+                <span>用量 ${fmt(useAmount(r))} × ¥${fmt(r.price)}</span>
+                ${N(r.extra) ? `<span>额外 ¥${fmt(r.extra)}</span>` : ''}
+                ${r.note ? `<span>备注：${esc(r.note)}</span>` : ''}
+              </div>
+            </div>`
+          }).join('') || empty(`暂无${unit}记录，点右下角 + 添加`, addFn)}
         </div>`,
       fab: addFn,
     }
+  }
+
+  // 由 "2026-11" 得到下个月 "2026-12"，用于算缴费截止
+  const addMonths = (monthStr, n) => {
+    if (!/^\d{4}-\d{2}$/.test(monthStr || '')) return monthStr || ''
+    const [y, m] = monthStr.split('-').map(Number)
+    const d = new Date(y, m - 1 + n, 1)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
   }
 
   function viewDebtList(view) {
@@ -480,11 +542,18 @@
         <div class="list">
           ${list.filter((d) => !query || d.name.includes(query)).map((d) => {
             const left = Math.max(0, N(d.amount) - N(d.paid))
-            return listItem({
-              title: d.name, subtitle: `约定 ${d.dueDate || '未定'} · 已还 ¥${fmt(d.paid)}`,
-              meta: left > 0 ? `下欠 ¥${fmt(left)}` : '已结清', tone: left > 0 ? 'red' : 'green',
-              iconName: 'debt', go: { type: 'debtDetail', id: d.id },
-            })
+            const due = dueInfo(d.dueDate, left <= 0)
+            return `<button class="list-item debt-row" ${I({ type: 'debtDetail', id: d.id })}>
+              <span class="list-icon">${ic('debt', 20)}</span>
+              <span class="list-main">
+                <span class="list-title">${esc(d.name)} <span class="due-badge ${due.level}">${esc(due.label)}</span></span>
+                <span class="list-subtitle">欠账 ${esc(d.debtDate || '—')} · 约定 ${esc(d.dueDate || '未定')} · 已还 ¥${fmt(d.paid)}</span>
+              </span>
+              <span class="list-right">
+                <span class="list-meta ${left > 0 ? 'tone-red' : 'tone-green'}">${left > 0 ? `下欠 ¥${fmt(left)}` : '已结清'}</span>
+              </span>
+              <span class="list-chevron">${ic('right', 18)}</span>
+            </button>`
           }).join('') || empty('该片区暂无欠账', addFn)}
         </div>`,
       fab: addFn, search: true,
@@ -495,15 +564,17 @@
     const d = data.debts.find((x) => x.id === view.id)
     if (!d) return { title: '欠账', body: empty('记录不存在') }
     const left = Math.max(0, N(d.amount) - N(d.paid))
+    const due = dueInfo(d.dueDate, left <= 0)
     const recordPay = () => { sheet = { type: 'debtPay', id: d.id, amount: Math.max(0, N(d.amount) - N(d.paid)) }; render() }
     return {
       title: d.name, subtitle: '欠账明细',
       action: { label: '编辑', fn: () => openDebtForm(d.areaId, d.id) },
       body: `
         <div class="detail-head"><span class="detail-avatar">${ic('debt', 24)}</span>
-          <div><h2>${left > 0 ? `下欠 ¥ ${fmt(left)}` : '已结清'}</h2><p>${esc(areaName(d.areaId))} · ${esc(d.name)}</p></div></div>
+          <div><h2>${left > 0 ? `下欠 ¥ ${fmt(left)}` : '已结清'} <span class="due-badge ${due.level}">${esc(due.label)}</span></h2><p>${esc(areaName(d.areaId))} · ${esc(d.name)}</p></div></div>
         <div class="field-list">
-          ${field('姓名', d.name)}${field('欠账金额', `¥ ${fmt(d.amount)}`, true)}
+          ${field('姓名', d.name)}${field('欠账日期', d.debtDate || '—')}
+          ${field('欠账金额', `¥ ${fmt(d.amount)}`, true)}
           ${field('约定还款时间', d.dueDate || '—')}${field('已还金额', `¥ ${fmt(d.paid)}`)}
           ${field('下欠金额', `¥ ${fmt(left)}`, true)}${d.note ? field('备注', d.note) : ''}
         </div>
@@ -522,13 +593,18 @@
         <div class="list">
           ${list.filter((r) => !query || r.name.includes(query)).map((r) => {
             const unpaid = Math.max(0, N(r.rent) - N(r.paid))
-            const owe = Math.max(0, N(r.rent) - N(r.paid) - N(r.payAmount))
-            return listItem({
-              title: r.name, subtitle: `${fmt(r.area)} 亩 · 地租 ¥${fmt(r.rent)} · 已付 ¥${fmt(r.paid)}`,
-              meta: unpaid > 0 ? `未付 ¥${fmt(unpaid)}` : '已付清', tone: unpaid > 0 ? 'orange' : 'green',
-              badge: N(r.payAmount) > 0 ? `待收 ¥${fmt(N(r.payAmount))}` : '',
-              iconName: 'rent', go: { type: 'rentDetail', id: r.id },
-            })
+            const due = dueInfo(r.endDate, false, 'expiry')
+            return `<button class="list-item debt-row" ${I({ type: 'rentDetail', id: r.id })}>
+              <span class="list-icon">${ic('rent', 20)}</span>
+              <span class="list-main">
+                <span class="list-title">${esc(r.name)} <span class="due-badge ${due.level}">${esc(due.label)}</span></span>
+                <span class="list-subtitle">${fmt(r.area)} 亩 · ¥${fmt(r.unitPrice)}/亩 · 递增 ${esc(r.escalation || '—')} · 签 ${esc(r.signDate || '—')}</span>
+              </span>
+              <span class="list-right">
+                <span class="list-meta ${unpaid > 0 ? 'tone-orange' : 'tone-green'}">${unpaid > 0 ? `未付 ¥${fmt(unpaid)}` : '已付清'}</span>
+              </span>
+              <span class="list-chevron">${ic('right', 18)}</span>
+            </button>`
           }).join('') || empty('该片区暂无地租记录', addFn)}
         </div>`,
       fab: addFn, search: true,
@@ -540,6 +616,7 @@
     if (!r) return { title: '地租', body: empty('记录不存在') }
     const unpaid = Math.max(0, N(r.rent) - N(r.paid))
     const owe = Math.max(0, N(r.rent) - N(r.paid) - N(r.payAmount))
+    const due = dueInfo(r.endDate, false, 'expiry')
     const confirmPay = () => {
       if (N(r.payAmount) <= 0) return toast('请先填写本次付多少')
       r.paid = N(r.paid) + N(r.payAmount); r.payAmount = 0; save(); toast('已确认收款 ¥' + fmt(N(r.paid)))
@@ -549,12 +626,15 @@
       action: { label: '编辑', fn: () => openRentForm(r.areaId, r.id) },
       body: `
         <div class="detail-head"><span class="detail-avatar">${ic('rent', 24)}</span>
-          <div><h2>${unpaid > 0 ? `未付 ¥ ${fmt(unpaid)}` : '已付清'}</h2><p>${esc(areaName(r.areaId))} · ${fmt(r.area)} 亩</p></div></div>
+          <div><h2>${unpaid > 0 ? `未付 ¥ ${fmt(unpaid)}` : '已付清'} <span class="due-badge ${due.level}">${esc(due.label)}</span></h2><p>${esc(areaName(r.areaId))} · ${fmt(r.area)} 亩</p></div></div>
         <div class="field-list">
-          ${field('姓名', r.name)}${field('面积', `${fmt(r.area)} 亩`)}
-          ${field('地租', `¥ ${fmt(r.rent)}`, true)}${field('已付', `¥ ${fmt(r.paid)}`)}
-          ${field('未付', `¥ ${fmt(unpaid)}`, true)}${field('付多少', `¥ ${fmt(r.payAmount)}`)}
-          ${field('欠多少', `¥ ${fmt(owe)}`, true)}${r.note ? field('备注', r.note) : ''}
+          ${field('片区', areaName(r.areaId))}${field('姓名', r.name)}
+          ${field('面积', `${fmt(r.area)} 亩`)}${field('单价', `¥ ${fmt(r.unitPrice)} / 亩`)}
+          ${field('递增', r.escalation || '—')}${field('地租', `¥ ${fmt(r.rent)}`, true)}
+          ${field('签订日期', r.signDate || '—')}${field('到期日期', r.endDate || '—')}
+          ${field('已付', `¥ ${fmt(r.paid)}`)}${field('未付', `¥ ${fmt(unpaid)}`, true)}
+          ${field('付多少', `¥ ${fmt(r.payAmount)}`)}${field('欠多少', `¥ ${fmt(owe)}`, true)}
+          ${r.note ? field('备注', r.note) : ''}
         </div>
         <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款</div>
         ${N(r.payAmount) > 0 ? `<button class="primary-btn" style="width:100%;margin-top:16px" ${A(confirmPay)}>${ic('check', 18)} 确认收款 ¥${fmt(r.payAmount)}</button>` : ''}`,
@@ -736,19 +816,25 @@
   }
   const openContractForm = (kind, areaId, id) => {
     const c = data.contracts.find((x) => x.id === id)
-    sheet = { type: 'contractForm', kind, areaId, id, name: c?.name || '', landArea: c?.landArea ?? '', startDate: c?.startDate || '', endDate: c?.endDate || '', rent: c?.rent ?? '', escalation: c?.escalation || '', note: c?.note || '' }; render()
+    sheet = { type: 'contractForm', kind, areaId, id, name: c?.name || '', phone: c?.phone || '', landArea: c?.landArea ?? '', startDate: c?.startDate || '', endDate: c?.endDate || '', rent: c?.rent ?? '', escalation: c?.escalation || '', note: c?.note || '' }; render()
   }
   const openUtilityForm = (module, areaId, customerId, month, id) => {
-    const r = data[module === 'water' ? 'water' : 'electric'].find((x) => x.id === id)
-    sheet = { type: 'utilityForm', module, key: module === 'water' ? 'water' : 'electric', areaId, customerId, id, month: r?.month || month || monthNow(), amount: r?.amount ?? '', note: r?.note || '' }; render()
+    const key = module === 'water' ? 'water' : 'electric'
+    const r = data[key].find((x) => x.id === id)
+    // 新增时，上月读数自动带出该客户最近一次的读数
+    const last = r || latestReading(key, customerId)
+    sheet = { type: 'utilityForm', module, key, areaId, customerId, id,
+      month: r?.month || month || monthNow(), prev: r?.prev ?? last?.reading ?? 0,
+      reading: r?.reading ?? '', price: r?.price ?? last?.price ?? (module === 'water' ? 2.2 : 0.85),
+      extra: r?.extra ?? 0, paid: r?.paid ?? false, note: r?.note || '' }; render()
   }
   const openDebtForm = (areaId, id) => {
     const d = data.debts.find((x) => x.id === id)
-    sheet = { type: 'debtForm', areaId, id, name: d?.name || '', amount: d?.amount ?? '', dueDate: d?.dueDate || '', paid: d?.paid ?? 0, note: d?.note || '' }; render()
+    sheet = { type: 'debtForm', areaId, id, name: d?.name || '', debtDate: d?.debtDate || '', amount: d?.amount ?? '', dueDate: d?.dueDate || '', paid: d?.paid ?? 0, note: d?.note || '' }; render()
   }
   const openRentForm = (areaId, id) => {
     const r = data.rents.find((x) => x.id === id)
-    sheet = { type: 'rentForm', areaId, id, name: r?.name || '', area: r?.area ?? '', rent: r?.rent ?? '', paid: r?.paid ?? 0, payAmount: r?.payAmount ?? 0, note: r?.note || '' }; render()
+    sheet = { type: 'rentForm', areaId, id, name: r?.name || '', area: r?.area ?? '', unitPrice: r?.unitPrice ?? '', rent: r?.rent ?? '', escalation: r?.escalation || '', signDate: r?.signDate || '', endDate: r?.endDate || '', paid: r?.paid ?? 0, payAmount: r?.payAmount ?? 0, note: r?.note || '' }; render()
   }
   const askDelete = (name, fn) => { confirmBox = { name, fn }; render() }
 
@@ -808,6 +894,7 @@
       body = `
         ${needArea ? input('f_area', '所在片区', areaName(s.areaId), { options: data.areas.map((a) => a.name) }) : ''}
         ${input('f_name', '姓名 / 单位 *', s.name, { required: true, placeholder: '姓名或单位名称' })}
+        ${input('f_phone', '联系电话', s.phone, { type: 'tel', placeholder: '手机号，方便按电话搜索' })}
         ${input('f_land', '租地面积（亩）', s.landArea, { type: 'number', placeholder: '0' })}
         <div class="form-row">${input('f_start', '租地时间', s.startDate, { type: 'date' })}${input('f_end', '到期时间', s.endDate, { type: 'date' })}</div>
         ${input('f_rent', '地租（元/年）', s.rent, { type: 'number', placeholder: '0' })}
@@ -816,25 +903,38 @@
         ${saveBar(() => {
           const name = v('f_name'); if (!name) return toast('请填写姓名')
           const area = data.areas.find((a) => a.name === v('f_area'))
-          const patch = { kind: s.kind, name, landArea: N(v('f_land')), startDate: v('f_start'), endDate: v('f_end'), rent: N(v('f_rent')), escalation: v('f_esc'), note: v('f_note'), ...(needArea ? { areaId: area?.id || s.areaId } : {}) }
+          const patch = { kind: s.kind, name, phone: v('f_phone'), landArea: N(v('f_land')), startDate: v('f_start'), endDate: v('f_end'), rent: N(v('f_rent')), escalation: v('f_esc'), note: v('f_note'), ...(needArea ? { areaId: area?.id || s.areaId } : {}) }
           if (s.id) Object.assign(data.contracts.find((x) => x.id === s.id), patch)
           else data.contracts.unshift({ id: uid(), ...patch })
           save(); close(); toast('已保存')
         }, close, s.id && (() => askDelete(s.name, () => {
           data.contracts = data.contracts.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
         })))}`
+    } else if (s.type === 'utilityPick') {
+      title = `选择客户 · ${s.module === 'water' ? '水费' : '电费'}`
+      const custs = data.customers.filter((c) => c.areaId === s.areaId)
+      body = `<div class="page-desc">选一位客户，接着填写本月${s.module === 'water' ? '用水' : '用电'}抄表数。</div>
+        ${custs.length ? `<div class="list">${custs.map((c) => listItem({
+          title: c.name, subtitle: `租种 ${fmt(c.landArea)} 亩`,
+          iconName: 'users', act: () => openUtilityForm(s.module, s.areaId, c.id),
+        })).join('')}</div>` : empty('该片区暂无客户，请先到「客户信息」添加客户')}`
     } else if (s.type === 'utilityForm') {
       const isWater = s.module === 'water'
       title = s.id ? `编辑${isWater ? '水费' : '电费'}` : `添加${isWater ? '水费' : '电费'}记录`
       const custs = data.customers.filter((c) => c.areaId === s.areaId)
+      const sample = { prev: N(s.prev), reading: N(s.reading), price: N(s.price), extra: N(s.extra) }
       body = `
         ${input('f_cust', '客户', customerName(s.customerId), { options: custs.map((c) => c.name) })}
         ${input('f_month', '月份', s.month, { type: 'month' })}
-        ${input('f_amount', `${isWater ? '水费' : '电费'}金额（元）`, s.amount, { type: 'number', placeholder: '0' })}
+        <div class="form-row">${input('f_prev', '上月读数', s.prev, { type: 'number', placeholder: '0' })}${input('f_reading', '本月读数', s.reading, { type: 'number', placeholder: '0' })}</div>
+        <div class="form-row">${input('f_price', '单价（元/度）', s.price, { type: 'number', placeholder: '0' })}${input('f_extra', '额外费用（水机+损耗，元）', s.extra, { type: 'number', placeholder: '0' })}</div>
+        <div class="calc-tip">${ic('info', 16)} 用量 <b id="uUsePreview">${fmt(useAmount(sample))}</b> 度 × 单价 + 额外费用 = 总计 <b id="uTotalPreview">¥${fmt(utilityTotal(sample))}</b></div>
+        <label class="check-field"><input id="f_paid" type="checkbox" ${s.paid ? 'checked' : ''}/><span>本月的${isWater ? '水费' : '电费'}已交</span></label>
+        <div class="calc-tip">${ic('info', 16)} 已交显示绿色，未交显示红色，方便催收。</div>
         ${input('f_note', '备注', s.note, { placeholder: '选填' })}
         ${saveBar(() => {
           const cust = custs.find((c) => c.name === v('f_cust'))
-          const patch = { areaId: s.areaId, customerId: cust?.id || s.customerId, month: v('f_month'), amount: N(v('f_amount')), note: v('f_note') }
+          const patch = { areaId: s.areaId, customerId: cust?.id || s.customerId, month: v('f_month'), prev: N(v('f_prev')), reading: N(v('f_reading')), price: N(v('f_price')), extra: N(v('f_extra')), paid: document.getElementById('f_paid')?.checked || false, note: v('f_note') }
           if (s.id) Object.assign(data[s.key].find((x) => x.id === s.id), patch)
           else data[s.key].unshift({ id: uid(), ...patch })
           save(); close(); toast('已保存')
@@ -845,14 +945,14 @@
       title = s.id ? '编辑欠账' : '添加欠账'
       body = `
         ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '欠款人姓名' })}
+        <div class="form-row">${input('f_debtdate', '欠账日期', s.debtDate, { type: 'date' })}${input('f_due', '约定还款时间', s.dueDate, { type: 'date' })}</div>
         ${input('f_amount', '欠账金额（元）', s.amount, { type: 'number', placeholder: '0' })}
-        ${input('f_due', '约定还款时间', s.dueDate, { type: 'date' })}
         ${input('f_paid', '已还金额（元）', s.paid, { type: 'number', placeholder: '0' })}
-        <div class="calc-tip">${ic('info', 16)} 下欠金额 = 欠账金额 − 已还金额，自动计算</div>
+        <div class="calc-tip">${ic('info', 16)} 下欠金额 = 欠账金额 − 已还金额，自动计算。到期前 7 天提醒，逾期显示红色。</div>
         ${input('f_note', '备注', s.note, { placeholder: '选填' })}
         ${saveBar(() => {
           const name = v('f_name'); if (!name) return toast('请填写姓名')
-          const patch = { areaId: s.areaId, name, amount: N(v('f_amount')), dueDate: v('f_due'), paid: N(v('f_paid')), note: v('f_note') }
+          const patch = { areaId: s.areaId, name, debtDate: v('f_debtdate'), amount: N(v('f_amount')), dueDate: v('f_due'), paid: N(v('f_paid')), note: v('f_note') }
           if (s.id) Object.assign(data.debts.find((x) => x.id === s.id), patch)
           else data.debts.unshift({ id: uid(), ...patch })
           save(); close(); toast('已保存')
@@ -875,15 +975,16 @@
       title = s.id ? '编辑地租' : '添加地租'
       body = `
         ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '姓名' })}
-        ${input('f_area', '面积（亩）', s.area, { type: 'number', placeholder: '0' })}
-        ${input('f_rent', '地租（元）', s.rent, { type: 'number', placeholder: '0' })}
-        ${input('f_paid', '已付（元）', s.paid, { type: 'number', placeholder: '0' })}
-        ${input('f_pay', '本次付多少（元）', s.payAmount, { type: 'number', placeholder: '0' })}
-        <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款</div>
+        <div class="form-row">${input('f_area', '面积（亩）', s.area, { type: 'number', placeholder: '0' })}${input('f_unit', '单价（元/亩）', s.unitPrice, { type: 'number', placeholder: '0' })}</div>
+        ${input('f_rent', '地租（元/年）', s.rent, { type: 'number', placeholder: '0' })}
+        ${input('f_esc', '递增方式', s.escalation, { placeholder: '如：每年递增 5%' })}
+        <div class="form-row">${input('f_sign', '签订日期', s.signDate, { type: 'date' })}${input('f_end', '到期日期', s.endDate, { type: 'date' })}</div>
+        <div class="form-row">${input('f_paid', '已付（元）', s.paid, { type: 'number', placeholder: '0' })}${input('f_pay', '本次付多少（元）', s.payAmount, { type: 'number', placeholder: '0' })}</div>
+        <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款。到期前 7 天提醒。</div>
         ${input('f_note', '备注', s.note, { placeholder: '选填' })}
         ${saveBar(() => {
           const name = v('f_name'); if (!name) return toast('请填写姓名')
-          const patch = { areaId: s.areaId, name, area: N(v('f_area')), rent: N(v('f_rent')), paid: N(v('f_paid')), payAmount: N(v('f_pay')), note: v('f_note') }
+          const patch = { areaId: s.areaId, name, area: N(v('f_area')), unitPrice: N(v('f_unit')), rent: N(v('f_rent')), escalation: v('f_esc'), signDate: v('f_sign'), endDate: v('f_end'), paid: N(v('f_paid')), payAmount: N(v('f_pay')), note: v('f_note') }
           if (s.id) Object.assign(data.rents.find((x) => x.id === s.id), patch)
           else data.rents.unshift({ id: uid(), ...patch })
           save(); close(); toast('已保存')
@@ -954,7 +1055,7 @@
     document.getElementById('app').innerHTML = `
       <div class="app-shell">
         <header class="app-header"><div class="header-row">
-          ${showBack ? `<button class="icon-btn" data-back="1" aria-label="返回">${ic('left', 24)}</button>` : ''}
+          ${showBack ? `<button class="icon-btn back-btn" data-back="1" aria-label="返回">${ic('left', 24)}<span>返回</span></button>` : ''}
           <div class="header-titles"><h1>${esc(p.title || '')}</h1>${p.subtitle ? `<p>${esc(p.subtitle)}</p>` : ''}</div>
           ${p.action ? `<button class="header-action" ${A(p.action.fn)}>${esc(p.action.label)}</button>` : ''}
         </div></header>
@@ -996,6 +1097,15 @@
     if (bd) bd.addEventListener('mousedown', (e) => { if (e.target === bd) { sheet = null; render() } })
     const search = document.getElementById('searchInput')
     if (search) search.addEventListener('input', (e) => { query = e.target.value; rerenderFocus() })
+    // 水电费表单：实时预览用量与总计
+    if (document.getElementById('uTotalPreview')) {
+      const preview = () => {
+        const sample = { prev: N(v('f_prev')), reading: N(v('f_reading')), price: N(v('f_price')), extra: N(v('f_extra')) }
+        const t = document.getElementById('uTotalPreview'); if (t) t.textContent = `¥${fmt(utilityTotal(sample))}`
+        const u = document.getElementById('uUsePreview'); if (u) u.textContent = fmt(useAmount(sample))
+      }
+      ;['f_prev', 'f_reading', 'f_price', 'f_extra'].forEach((id) => document.getElementById(id)?.addEventListener('input', preview))
+    }
   }
 
   render()

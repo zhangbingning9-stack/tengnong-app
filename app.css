@@ -17,6 +17,7 @@ svg{display:block}
 .header-titles p{font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
 .icon-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-sm);color:var(--text);flex-shrink:0}
 .icon-btn:active{background:var(--primary-soft)}
+.back-btn{width:auto;gap:2px;padding:0 6px 0 0;font-size:15px}
 .header-action{font-size:var(--fs-sm);color:var(--primary);font-weight:600;padding:8px 12px;border-radius:var(--r-sm);white-space:nowrap}
 .header-action:active{background:var(--primary-soft)}
 
@@ -195,6 +196,41 @@ svg{display:block}
 .backup-code{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:var(--r-sm);background:var(--primary);color:var(--on-primary);font-size:var(--fs-md);font-weight:600;margin:var(--sp-3) 0}
 .backup-code:active{opacity:.85}
 .backup-textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg);color:var(--text);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical}
+
+/* 水电费：整片区一览表 */
+.utility-head{display:grid;grid-template-columns:1.4fr 2fr .8fr .8fr 1fr;gap:4px;padding:8px var(--sp-3);font-size:var(--fs-xs);color:var(--muted);font-weight:600}
+.utility-head span:nth-child(n+3){text-align:right}
+.utility-list{display:flex;flex-direction:column;gap:6px}
+.utility-row{display:grid;grid-template-columns:1.4fr 2fr .8fr .8fr 1fr;grid-template-areas:"name read price extra total" "name status status status status";gap:2px 4px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:var(--r-sm);padding:10px var(--sp-3);text-align:left;box-shadow:var(--sh-card)}
+.utility-row.unpaid{border-left-color:var(--danger)}
+.utility-row .u-name{grid-area:name;font-weight:600;font-size:var(--fs-md)}
+.utility-row .u-read{grid-area:read;font-size:var(--fs-xs);color:var(--muted)}
+.utility-row .u-read em{font-style:normal;color:var(--primary);font-weight:600}
+.utility-row .u-price{grid-area:price;text-align:right;font-size:var(--fs-xs)}
+.utility-row .u-extra{grid-area:extra;text-align:right;font-size:var(--fs-xs)}
+.utility-row .u-total{grid-area:total;text-align:right;font-weight:700;font-size:var(--fs-sm)}
+.utility-row .u-status{grid-area:status;text-align:right;font-size:var(--fs-xs);font-weight:600}
+.utility-row.paid .u-status{color:var(--primary)}
+.utility-row.unpaid .u-status{color:var(--danger)}
+.utility-month-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:var(--sp-3);overflow:hidden;box-shadow:var(--sh-card)}
+.um-top{width:100%;display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);text-align:left}
+.um-month{font-weight:600;font-size:var(--fs-md)}
+.um-total{margin-left:auto;font-weight:700;color:var(--primary)}
+.um-detail{display:flex;flex-wrap:wrap;gap:4px var(--sp-3);padding:0 var(--sp-4) var(--sp-3);font-size:var(--fs-xs);color:var(--muted)}
+.um-detail span{white-space:nowrap}
+
+/* 到期提醒徽标 */
+.due-badge{display:inline-block;font-size:var(--fs-xs);font-weight:600;padding:1px 7px;border-radius:var(--r-pill);white-space:nowrap;vertical-align:middle}
+.due-badge.overdue{background:var(--danger-soft);color:var(--danger)}
+.due-badge.expired{background:var(--orange-soft);color:var(--orange)}
+.due-badge.soon{background:var(--orange-soft);color:var(--orange)}
+.due-badge.done{background:var(--primary-soft);color:var(--primary)}
+.due-badge.normal{background:#eef1f4;color:var(--muted)}
+.debt-row .list-subtitle{line-height:1.5}
+
+/* 勾选框（水电费已交） */
+.check-field{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);font-size:var(--fs-md);margin-bottom:var(--sp-3)}
+.check-field input{width:18px;height:18px;accent-color:var(--primary)}
 
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
