@@ -278,6 +278,40 @@ svg{display:block}
 .utility-row .u-read em { font-size: 11.5px; }
 
 /* 欠账列表：直接记还款，不用进详情 */
-.debt-row{position:relative;padding-right:96px!important}
-.quick-pay{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:1px solid var(--accent,#3f8f5f);color:var(--accent,#3f8f5f);background:transparent;border-radius:var(--r-pill);padding:6px 10px;font-size:var(--fs-xs);font-weight:600;z-index:2;white-space:nowrap}
+/* 两列列表行：正文可换行，右侧一列放金额和快捷按钮 */
+.row-2col .list-subtitle{white-space:normal;line-height:1.45}
+.row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.quick-pay{border:1px solid var(--primary);color:var(--primary);background:transparent;border-radius:var(--r-pill);padding:4px 10px;font-size:var(--fs-xs);font-weight:600;white-space:nowrap;line-height:1.4}
+.quick-pay:active{background:var(--primary);color:#fff}
+.due-tag{font-weight:600;font-size:var(--fs-xs)}
+.due-tag.overdue{color:var(--danger)}
+.due-tag.soon{color:var(--orange)}
+.due-tag.expired{color:var(--orange)}
 .quick-pay:active{background:var(--accent,#3f8f5f);color:#fff}
+
+/* ===== 首页统计扩展为两行三列 ===== */
+.overview{grid-template-columns:repeat(3,1fr)}
+
+/* ===== 物业费收取情况看板 ===== */
+.prop-board{background:var(--surface);border-radius:var(--r-md);padding:var(--sp-4);box-shadow:var(--sh-card);margin-bottom:var(--sp-5)}
+.pb-head{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-sm);font-weight:600;color:var(--text)}
+.pb-rate{color:var(--primary);font-size:var(--fs-lg);font-weight:700}
+.pb-bar{height:8px;border-radius:999px;background:var(--primary-soft);margin:var(--sp-2) 0 var(--sp-3);overflow:hidden}
+.pb-bar i{display:block;height:100%;border-radius:999px;background:var(--primary);transition:width .3s}
+.pb-row{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);text-align:center}
+.pb-row b{display:block;font-size:var(--fs-md);color:var(--text)}
+.pb-row em{display:block;font-size:var(--fs-xs);color:var(--muted);font-style:normal;margin-top:2px}
+
+/* ===== 还款 / 付款流水 ===== */
+.pay-trail{background:var(--surface);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-4);box-shadow:var(--sh-card);margin-top:var(--sp-4)}
+.pt-head{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-xs);color:var(--muted);padding-bottom:var(--sp-2);border-bottom:1px solid var(--line)}
+.pt-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:var(--fs-sm)}
+.pt-row:last-child{border-bottom:none}
+.pt-date{color:var(--muted);font-variant-numeric:tabular-nums}
+.pt-amt{font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
+
+/* ===== 物业费片区汇总 ===== */
+.prop-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.prop-sum span{background:var(--surface);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-2);text-align:center;box-shadow:var(--sh-card)}
+.prop-sum b{display:block;font-size:var(--fs-lg);font-weight:700;color:var(--text)}
+.prop-sum em{display:block;font-size:var(--fs-xs);color:var(--muted);font-style:normal;margin-top:2px}

@@ -77,13 +77,13 @@
       { id: 'e14', areaId: 'a4', customerId: 'c10', month: '2026-11', prev: 1933, reading: 1500, price: 0.85, extra: 0, paid: true, note: '' },
     ],
     debts: [
-      { id: 'd1', areaId: 'a1', name: '王建国', debtDate: '2026-09-10', amount: 3000, dueDate: '2026-12-31', paid: 1200, note: '大棚扩建借款' },
-      { id: 'd2', areaId: 'a2', name: '张国平', debtDate: '2026-10-05', amount: 1800, dueDate: '2027-01-15', paid: 0, note: '' },
-      { id: 'd3', areaId: 'a3', name: '李长富', debtDate: '2026-06-01', amount: 5000, dueDate: '2026-10-01', paid: 3500, note: '已还大部分' },
-      { id: 'd4', areaId: 'a4', name: '吴晓燕', debtDate: '2026-11-12', amount: 2400, dueDate: '2027-02-28', paid: 600, note: '' },
-      { id: 'd5', areaId: 'a1', name: '赵德明', debtDate: '2026-08-20', amount: 1200, dueDate: '2026-11-30', paid: 1200, note: '已结清' },
-      { id: 'd6', areaId: 'a2', name: '马丽', debtDate: '2026-12-01', amount: 900, dueDate: '2027-03-10', paid: 0, note: '' },
-      { id: 'd7', areaId: 'a4', name: '郑大山', debtDate: '2026-09-28', amount: 3600, dueDate: '2026-12-20', paid: 1800, note: '' },
+      { id: 'd1', areaId: 'a1', name: '王建国', debtDate: '2026-09-10', amount: 3000, dueDate: '2026-12-31', paid: 1200, note: '大棚扩建借款', payments: [{ id: 'py1', date: '2026-10-15', amount: 500 }, { id: 'py2', date: '2026-11-20', amount: 700 }] },
+      { id: 'd2', areaId: 'a2', name: '张国平', debtDate: '2026-10-05', amount: 1800, dueDate: '2027-01-15', paid: 0, note: '', payments: [] },
+      { id: 'd3', areaId: 'a3', name: '李长富', debtDate: '2026-06-01', amount: 5000, dueDate: '2026-10-01', paid: 3500, note: '已还大部分', payments: [{ id: 'py3', date: '2026-08-01', amount: 2000 }, { id: 'py4', date: '2026-09-25', amount: 1500 }] },
+      { id: 'd4', areaId: 'a4', name: '吴晓燕', debtDate: '2026-11-12', amount: 2400, dueDate: '2027-02-28', paid: 600, note: '', payments: [{ id: 'py5', date: '2026-12-01', amount: 600 }] },
+      { id: 'd5', areaId: 'a1', name: '赵德明', debtDate: '2026-08-20', amount: 1200, dueDate: '2026-11-30', paid: 1200, note: '已结清', payments: [{ id: 'py6', date: '2026-11-28', amount: 1200 }] },
+      { id: 'd6', areaId: 'a2', name: '马丽', debtDate: '2026-12-01', amount: 900, dueDate: '2027-03-10', paid: 0, note: '', payments: [] },
+      { id: 'd7', areaId: 'a4', name: '郑大山', debtDate: '2026-09-28', amount: 3600, dueDate: '2026-12-20', paid: 1800, note: '', payments: [{ id: 'py7', date: '2026-11-05', amount: 1800 }] },
     ],
     rents: [
       { id: 'r1', areaId: 'a1', name: '王建国', area: 3.2, unitPrice: 800, rent: 2560, escalation: '每年递增 5%', signDate: '2025-01-01', endDate: '2027-12-31', paid: 2000, payAmount: 560, note: '' },
@@ -104,11 +104,21 @@
       { id: 'p3', areaId: 'a3', customerId: 'c5', module: 'electric', amount: 500, baseReading: 760, date: '2026-06-08', price: 0.85 },
       { id: 'p4', areaId: 'a1', customerId: 'c2', module: 'electric', amount: 200, baseReading: 640, date: '2026-06-08', price: 0.85 },
     ],
+    // 物业费：按年收取，可分期付，每笔付款单独记日期
+    property: [
+      { id: 'pr1', areaId: 'a1', name: '王建国', year: '2026', amount: 600, paid: 600, note: '', payments: [{ id: 'pw1', date: '2026-03-10', amount: 600 }] },
+      { id: 'pr2', areaId: 'a1', name: '刘桂兰', year: '2026', amount: 600, paid: 300, note: '', payments: [{ id: 'pw2', date: '2026-05-20', amount: 300 }] },
+      { id: 'pr3', areaId: 'a1', name: '赵德明', year: '2026', amount: 600, paid: 0, note: '', payments: [] },
+      { id: 'pr4', areaId: 'a2', name: '张国平', year: '2026', amount: 800, paid: 800, note: '', payments: [{ id: 'pw3', date: '2026-02-18', amount: 800 }] },
+      { id: 'pr5', areaId: 'a2', name: '陈秀英', year: '2026', amount: 400, paid: 200, note: '', payments: [{ id: 'pw4', date: '2026-06-01', amount: 200 }] },
+      { id: 'pr6', areaId: 'a3', name: '李长富', year: '2026', amount: 900, paid: 900, note: '一次付清', payments: [{ id: 'pw5', date: '2026-01-15', amount: 900 }] },
+      { id: 'pr7', areaId: 'a4', name: '吴晓燕', year: '2026', amount: 1000, paid: 500, note: '', payments: [{ id: 'pw6', date: '2026-07-08', amount: 500 }] },
+    ],
   }
 
   // 正式版首次打开是空白的，由使用者自己建片区、录客户；示例数据只在演示版里出现
   // prepays: 预存水/电费。每笔记录「预存金额 + 当时的底数读数」，之后抄表按单价自动扣减
-  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [], prepays: [] })
+  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [], prepays: [], property: [] })
   let data
   try {
     const raw = localStorage.getItem(STORE_KEY)
@@ -119,6 +129,7 @@
       const isUntouchedSeed = JSON.stringify(parsed) === JSON.stringify(seed)
       data = isUntouchedSeed ? blank() : parsed
       if (!Array.isArray(data.prepays)) data.prepays = []
+      if (!Array.isArray(data.property)) data.property = []
     } else data = blank()
   } catch {
     data = isDemo ? JSON.parse(JSON.stringify(seed)) : blank()
@@ -171,6 +182,24 @@
   const utilityTotal = (r) => hasReading(r)
     ? Math.round((useAmount(r) * N(r.price) + N(r.extra)) * 100) / 100
     : N(r.amount)
+
+  /* ---- 还款 / 付款流水 ----
+     每一笔还款单独记一条 { id, date, amount }，能看出分几次还、哪天还的多少。
+     老数据只有一个 paid 数字，没有任何流水，按「一笔已还」处理，不会丢金额。 */
+  const paysOf = (rec) => (Array.isArray(rec.payments) ? rec.payments : [])
+  const sumPays = (rec) => paysOf(rec).reduce((s, p) => s + N(p.amount), 0)
+  const paidOf = (rec) => { const s = sumPays(rec); return s > 0 ? s : N(rec.paid) }
+  const addPay = (rec, amount, date) => {
+    if (!Array.isArray(rec.payments)) rec.payments = []
+    rec.payments.push({ id: uid(), date: date || todayStr(), amount: N(amount) })
+    rec.payments.sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    rec.paid = Math.round(sumPays(rec) * 100) / 100
+  }
+  const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+  // 某类费用还没收上来的总额（首页统计用）
+  const unpaidSum = (recs, totalFn, paidFn) => recs.reduce((s, r) => s + Math.max(0, totalFn(r) - paidFn(r)), 0)
+  const utilityUnpaid = (key) => unpaidSum(data[key].filter((r) => !r.paid), utilityTotal, () => 0)
 
   // ---- 预存余额 ----
   // 每笔预存 = 存的金额 + 存钱时的底数读数。
@@ -357,8 +386,11 @@
   /* ---------- 各页面 ---------- */
 
   function viewHome() {
-    const debtLeft = data.debts.reduce((s, d) => s + Math.max(0, N(d.amount) - N(d.paid)), 0)
-    const rentLeft = data.rents.reduce((s, r) => s + Math.max(0, N(r.rent) - N(r.paid)), 0)
+    const debtLeft = data.debts.reduce((s, d) => s + Math.max(0, N(d.amount) - paidOf(d)), 0)
+    const rentLeft = data.rents.reduce((s, r) => s + Math.max(0, N(r.rent) - paidOf(r)), 0)
+    const waterLeft = utilityUnpaid('water')
+    const elecLeft = utilityUnpaid('electric')
+    const propLeft = (data.property || []).reduce((s, p) => s + Math.max(0, N(p.amount) - paidOf(p)), 0)
     const mods = [
       { name: '合同管理', desc: '租入 / 租出 / 调地', icon: 'contract', tone: 'green', go: { type: 'contractHub' } },
       { name: '客户信息', desc: '按片区建档', icon: 'users', tone: 'blue', go: { type: 'areaList', module: 'customer' } },
@@ -366,6 +398,7 @@
       { name: '电费管理', desc: '每月用电记录', icon: 'bolt', tone: 'amber', go: { type: 'areaList', module: 'electric' } },
       { name: '欠账管理', desc: '欠款与还款', icon: 'debt', tone: 'orange', go: { type: 'areaList', module: 'debt' } },
       { name: '地租管理', desc: '应收应付明细', icon: 'rent', tone: 'slate', go: { type: 'areaList', module: 'rent' } },
+      { name: '物业费管理', desc: '按片区收取', icon: 'home', tone: 'green', go: { type: 'areaList', module: 'property' } },
     ]
     return {
       title: isDemo ? '腾农花卉 · 演示' : '腾农花卉', tabActive: 'home',
@@ -396,7 +429,27 @@
           <div class="overview-card"><div class="num">${data.customers.length}</div><div class="lbl">客户总数</div></div>
           <div class="overview-card"><div class="num warn">${fmt(debtLeft)}</div><div class="lbl">待收欠账(元)</div></div>
           <div class="overview-card"><div class="num danger">${fmt(rentLeft)}</div><div class="lbl">未付地租(元)</div></div>
+          <div class="overview-card"><div class="num warn">${fmt(waterLeft)}</div><div class="lbl">水费欠款(元)</div></div>
+          <div class="overview-card"><div class="num warn">${fmt(elecLeft)}</div><div class="lbl">电费欠款(元)</div></div>
+          <div class="overview-card"><div class="num danger">${fmt(propLeft)}</div><div class="lbl">物业费未收(元)</div></div>
         </div>
+        ${(() => {
+          const props = data.property || []
+          if (!props.length) return ''
+          const should = props.reduce((s, p) => s + N(p.amount), 0)
+          const got = props.reduce((s, p) => s + Math.min(paidOf(p), N(p.amount)), 0)
+          const rate = should > 0 ? Math.round((got / should) * 100) : 0
+          const done = props.filter((p) => N(p.amount) - paidOf(p) <= 0).length
+          return `<div class="prop-board">
+            <div class="pb-head"><span>物业费收取情况</span><span class="pb-rate">${rate}%</span></div>
+            <div class="pb-bar"><i style="width:${Math.min(100, rate)}%"></i></div>
+            <div class="pb-row">
+              <span><b>¥${fmt(got)}</b><em>已收</em></span>
+              <span><b>¥${fmt(propLeft)}</b><em>未收</em></span>
+              <span><b>${done}/${props.length}</b><em>已收清户数</em></span>
+            </div>
+          </div>`
+        })()}
         <div class="section-title"><span>功能模块</span><span>共 ${mods.length} 项</span></div>
         <div class="module-grid">
           ${mods.map((m) => `<button class="module-card ${m.tone}" ${I(m.go)}>
@@ -491,6 +544,7 @@
     electric: { title: '电费管理', target: (a) => ({ type: 'utilityCustomers', module: 'electric', areaId: a.id }), count: (id) => data.electric.filter((r) => r.areaId === id).length },
     debt: { title: '欠账管理', target: (a) => ({ type: 'debtList', areaId: a.id }), count: (id) => data.debts.filter((r) => r.areaId === id).length },
     rent: { title: '地租管理', target: (a) => ({ type: 'rentList', areaId: a.id }), count: (id) => data.rents.filter((r) => r.areaId === id).length },
+    property: { title: '物业费管理', target: (a) => ({ type: 'propertyList', areaId: a.id }), count: (id) => (data.property || []).filter((r) => r.areaId === id).length },
     'rent-out': { title: '租出合同', target: (a) => ({ type: 'contractList', kind: 'rent-out', areaId: a.id }), count: (id) => data.contracts.filter((c) => c.kind === 'rent-out' && c.areaId === id).length },
   }
 
@@ -654,32 +708,43 @@
         ${searchBar('搜索姓名')}
         <div class="list">
           ${list.filter((d) => !query || d.name.includes(query)).map((d) => {
-            const left = Math.max(0, N(d.amount) - N(d.paid))
+            const left = Math.max(0, N(d.amount) - paidOf(d))
             const due = dueInfo(d.dueDate, left <= 0)
-            return `<button class="list-item debt-row" ${I({ type: 'debtDetail', id: d.id })}>
+            const cnt = paysOf(d).length
+            return `<button class="list-item row-2col" ${I({ type: 'debtDetail', id: d.id })}>
               <span class="list-icon">${ic('debt', 20)}</span>
               <span class="list-main">
-                <span class="list-title">${esc(d.name)} <span class="due-badge ${due.level}">${esc(due.label)}</span></span>
-                <span class="list-subtitle">欠账 ${esc(d.debtDate || '—')} · 约定 ${esc(d.dueDate || '未定')} · 已还 ¥${fmt(d.paid)}</span>
+                <span class="list-title">${esc(d.name)}</span>
+                <span class="list-subtitle">${due.level === 'overdue' || due.level === 'soon' ? `<b class="due-tag ${due.level}">${esc(due.label)}</b> ` : ''}约定 ${esc(d.dueDate || '未定')} · 已还 ¥${fmt(paidOf(d))}${cnt > 1 ? ` · 分 ${cnt} 次` : ''}</span>
               </span>
-              <span class="list-right">
+              <span class="row-side">
                 <span class="list-meta ${left > 0 ? 'tone-red' : 'tone-green'}">${left > 0 ? `下欠 ¥${fmt(left)}` : '已结清'}</span>
+                ${left > 0 ? `<span class="quick-pay" ${A(() => { sheet = { type: 'debtPay', id: d.id, amount: left }; render() })}>记还款</span>` : ''}
               </span>
-              <span class="list-chevron">${ic('right', 18)}</span>
-            </button>
-            ${left > 0 ? `<button class="quick-pay" ${A(() => { sheet = { type: 'debtPay', id: d.id, amount: left }; render() })}>记还款</button>` : ''}`
+            </button>`
           }).join('') || empty('该片区暂无欠账', addFn)}
         </div>`,
       fab: addFn, search: true,
     }
   }
 
+  // 还款流水列表：每一笔单独一行，带日期和金额，能看出分几次、什么时候还的
+  function payTrail(rec, label = '还款记录') {
+    const rows = paysOf(rec)
+    if (!rows.length) return ''
+    return `<div class="pay-trail">
+      <div class="pt-head"><span>${label}</span><span>共 ${rows.length} 笔 · 合计 ¥${fmt(sumPays(rec))}</span></div>
+      ${rows.map((p) => `<div class="pt-row"><span class="pt-date">${esc(p.date || '—')}</span><span class="pt-amt">¥${fmt(p.amount)}</span></div>`).join('')}
+    </div>`
+  }
+
   function viewDebtDetail(view) {
     const d = data.debts.find((x) => x.id === view.id)
     if (!d) return { title: '欠账', body: empty('记录不存在') }
-    const left = Math.max(0, N(d.amount) - N(d.paid))
+    const paid = paidOf(d)
+    const left = Math.max(0, N(d.amount) - paid)
     const due = dueInfo(d.dueDate, left <= 0)
-    const recordPay = () => { sheet = { type: 'debtPay', id: d.id, amount: Math.max(0, N(d.amount) - N(d.paid)) }; render() }
+    const recordPay = () => { sheet = { type: 'debtPay', id: d.id, amount: Math.max(0, N(d.amount) - paid) }; render() }
     return {
       title: d.name, subtitle: '欠账明细',
       action: { label: '编辑', fn: () => openDebtForm(d.areaId, d.id) },
@@ -689,11 +754,73 @@
         <div class="field-list">
           ${field('姓名', d.name)}${field('欠账日期', d.debtDate || '—')}
           ${field('欠账金额', `¥ ${fmt(d.amount)}`, true)}
-          ${field('约定还款时间', d.dueDate || '—')}${field('已还金额', `¥ ${fmt(d.paid)}`)}
+          ${field('约定还款时间', d.dueDate || '—')}${field('已还金额', `¥ ${fmt(paid)}`)}
           ${field('下欠金额', `¥ ${fmt(left)}`, true)}${d.note ? field('备注', d.note) : ''}
         </div>
-        <div class="calc-tip">${ic('info', 16)} 下欠金额 = 欠账金额 − 已还金额，自动计算</div>
+        ${payTrail(d)}
+        <div class="calc-tip">${ic('info', 16)} 下欠金额 = 欠账金额 − 已还金额；每次还款单独记日期，可看出第几次、哪天还的多少。</div>
         ${left > 0 ? `<button class="primary-btn" style="width:100%;margin-top:16px" ${A(recordPay)}>记录还款</button>` : ''}`,
+    }
+  }
+
+  /* ---------- 物业费 ---------- */
+  function viewPropertyList(view) {
+    const all = data.property || []
+    const list = all.filter((p) => p.areaId === view.areaId)
+    const addFn = () => openPropertyForm(view.areaId)
+    const should = list.reduce((s, p) => s + N(p.amount), 0)
+    const got = list.reduce((s, p) => s + Math.min(paidOf(p), N(p.amount)), 0)
+    return {
+      title: '物业费管理', subtitle: areaName(view.areaId),
+      body: `
+        <div class="prop-sum">
+          <span><b>¥${fmt(should)}</b><em>应收</em></span>
+          <span><b>¥${fmt(got)}</b><em>已收</em></span>
+          <span><b>¥${fmt(should - got)}</b><em>未收</em></span>
+        </div>
+        ${searchBar('搜索姓名')}
+        <div class="list">
+          ${list.filter((p) => !query || p.name.includes(query)).map((p) => {
+            const paid = paidOf(p)
+            const left = Math.max(0, N(p.amount) - paid)
+            const cnt = paysOf(p).length
+            return `<button class="list-item row-2col" ${I({ type: 'propertyDetail', id: p.id })}>
+              <span class="list-icon">${ic('home', 20)}</span>
+              <span class="list-main">
+                <span class="list-title">${esc(p.name)}</span>
+                <span class="list-subtitle">${esc(p.year || '—')} 年 · 已收 ¥${fmt(paid)} · 应收 ¥${fmt(p.amount)}${cnt > 1 ? ` · 分 ${cnt} 次` : ''}</span>
+              </span>
+              <span class="row-side">
+                <span class="list-meta ${left > 0 ? 'tone-red' : 'tone-green'}">${left > 0 ? `未收 ¥${fmt(left)}` : '已收清'}</span>
+                ${left > 0 ? `<span class="quick-pay" ${A(() => { sheet = { type: 'propertyPay', id: p.id, amount: left }; render() })}>记收款</span>` : ''}
+              </span>
+            </button>`
+          }).join('') || empty('该片区暂无物业费记录', addFn)}
+        </div>`,
+      fab: addFn, search: true,
+    }
+  }
+
+  function viewPropertyDetail(view) {
+    const p = (data.property || []).find((x) => x.id === view.id)
+    if (!p) return { title: '物业费', body: empty('记录不存在') }
+    const paid = paidOf(p)
+    const left = Math.max(0, N(p.amount) - paid)
+    return {
+      title: p.name, subtitle: '物业费明细',
+      action: { label: '编辑', fn: () => openPropertyForm(p.areaId, p.id) },
+      body: `
+        <div class="detail-head"><span class="detail-avatar">${ic('home', 24)}</span>
+          <div><h2>${left > 0 ? `未收 ¥ ${fmt(left)}` : '已收清'}</h2><p>${esc(areaName(p.areaId))} · ${esc(p.year || '—')} 年</p></div></div>
+        <div class="field-list">
+          ${field('姓名', p.name)}${field('片区', areaName(p.areaId))}
+          ${field('年份', p.year || '—')}${field('应收金额', `¥ ${fmt(p.amount)}`, true)}
+          ${field('已收金额', `¥ ${fmt(paid)}`)}${field('未收金额', `¥ ${fmt(left)}`, true)}
+          ${p.note ? field('备注', p.note) : ''}
+        </div>
+        ${payTrail(p, '收款记录')}
+        <div class="calc-tip">${ic('info', 16)} 未收 = 应收 − 已收；可多次收款，每次单独记日期。</div>
+        ${left > 0 ? `<button class="primary-btn" style="width:100%;margin-top:16px" ${A(() => { sheet = { type: 'propertyPay', id: p.id, amount: left }; render() })}>记录收款</button>` : ''}`,
     }
   }
 
@@ -706,18 +833,20 @@
         ${searchBar('搜索姓名')}
         <div class="list">
           ${list.filter((r) => !query || r.name.includes(query)).map((r) => {
-            const unpaid = Math.max(0, N(r.rent) - N(r.paid))
+            const paid = paidOf(r)
+            const unpaid = Math.max(0, N(r.rent) - paid)
             const due = dueInfo(r.endDate, false, 'expiry')
-            return `<button class="list-item debt-row" ${I({ type: 'rentDetail', id: r.id })}>
+            const rentWarn = due.level === 'expired' || due.level === 'soon' ? `<b class="due-tag ${due.level}">${esc(due.label)}</b>` : '' 
+            const cnt = paysOf(r).length
+            return `<button class="list-item row-2col" ${I({ type: 'rentDetail', id: r.id })}>
               <span class="list-icon">${ic('rent', 20)}</span>
               <span class="list-main">
-                <span class="list-title">${esc(r.name)} <span class="due-badge ${due.level}">${esc(due.label)}</span></span>
-                <span class="list-subtitle">${fmt(r.area)} 亩 · ¥${fmt(r.unitPrice)}/亩 · 递增 ${esc(r.escalation || '—')} · 签 ${esc(r.signDate || '—')}</span>
+                <span class="list-title">${esc(r.name)}${rentWarn ? ' ' + rentWarn : ''}</span>
+                <span class="list-subtitle">${fmt(r.area)} 亩 · ¥${fmt(r.unitPrice)}/亩${r.escalation ? ` · ${esc(r.escalation)}` : ''}${cnt > 1 ? ` · 分 ${cnt} 次付` : ''}</span>
               </span>
-              <span class="list-right">
+              <span class="row-side">
                 <span class="list-meta ${unpaid > 0 ? 'tone-orange' : 'tone-green'}">${unpaid > 0 ? `未付 ¥${fmt(unpaid)}` : '已付清'}</span>
               </span>
-              <span class="list-chevron">${ic('right', 18)}</span>
             </button>`
           }).join('') || empty('该片区暂无地租记录', addFn)}
         </div>`,
@@ -728,12 +857,13 @@
   function viewRentDetail(view) {
     const r = data.rents.find((x) => x.id === view.id)
     if (!r) return { title: '地租', body: empty('记录不存在') }
-    const unpaid = Math.max(0, N(r.rent) - N(r.paid))
-    const owe = Math.max(0, N(r.rent) - N(r.paid) - N(r.payAmount))
+    const paid = paidOf(r)
+    const unpaid = Math.max(0, N(r.rent) - paid)
+    const owe = Math.max(0, N(r.rent) - paid - N(r.payAmount))
     const due = dueInfo(r.endDate, false, 'expiry')
     const confirmPay = () => {
       if (N(r.payAmount) <= 0) return toast('请先填写本次付多少')
-      r.paid = N(r.paid) + N(r.payAmount); r.payAmount = 0; save(); toast('已确认收款 ¥' + fmt(N(r.paid)))
+      addPay(r, r.payAmount); r.payAmount = 0; save(); toast('已确认收款，累计已付 ¥' + fmt(paidOf(r)))
     }
     return {
       title: r.name, subtitle: '地租明细',
@@ -746,11 +876,12 @@
           ${field('面积', `${fmt(r.area)} 亩`)}${field('单价', `¥ ${fmt(r.unitPrice)} / 亩`)}
           ${field('递增', r.escalation || '—')}${field('地租', `¥ ${fmt(r.rent)}`, true)}
           ${field('签订日期', r.signDate || '—')}${field('到期日期', r.endDate || '—')}
-          ${field('已付', `¥ ${fmt(r.paid)}`)}${field('未付', `¥ ${fmt(unpaid)}`, true)}
+          ${field('已付', `¥ ${fmt(paid)}`)}${field('未付', `¥ ${fmt(unpaid)}`, true)}
           ${field('付多少', `¥ ${fmt(r.payAmount)}`)}${field('欠多少', `¥ ${fmt(owe)}`, true)}
           ${r.note ? field('备注', r.note) : ''}
         </div>
-        <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款</div>
+        ${payTrail(r, '付款记录')}
+        <div class="calc-tip">${ic('info', 16)} 未付 = 地租 − 已付；欠多少 = 未付 − 本次付款。每次付款单独记日期。</div>
         ${N(r.payAmount) > 0 ? `<button class="primary-btn" style="width:100%;margin-top:16px" ${A(confirmPay)}>${ic('check', 18)} 确认收款 ¥${fmt(r.payAmount)}</button>` : ''}`,
     }
   }
@@ -854,6 +985,9 @@
       // 六个模块必须齐全，缺任何一个都说明备份码坏了/复制不全，绝不能恢复成残缺数据
       const keys = ['areas', 'customers', 'contracts', 'water', 'electric', 'debts', 'rents']
       if (!keys.every((k) => Array.isArray(d[k]))) return null
+      // 物业费是新加的模块：老备份里没有，补空数组即可，不能因为缺它就拒绝恢复
+      if (!Array.isArray(d.property)) d.property = []
+      if (!Array.isArray(d.prepays)) d.prepays = []
       return d
     } catch { return null }
   }
@@ -871,7 +1005,7 @@
     toast('正在检查备份码…')
     const d = await parseBackupCode(code)
     if (!d) return toast('这串文字不对或没复制完整，请检查后重试')
-    const counts = `${d.areas.length} 片区 · ${d.customers.length} 客户 · ${d.contracts.length} 合同 · 水${d.water.length}笔 · 电${d.electric.length}笔 · 欠账${d.debts.length}笔 · 地租${d.rents.length}笔 · 预存${(d.prepays || []).length}笔`
+    const counts = `${d.areas.length} 片区 · ${d.customers.length} 客户 · ${d.contracts.length} 合同 · 水${d.water.length}笔 · 电${d.electric.length}笔 · 欠账${d.debts.length}笔 · 地租${d.rents.length}笔 · 物业费${(d.property || []).length}笔 · 预存${(d.prepays || []).length}笔`
     confirmBox = {
       title: '用这份备份恢复数据？',
       tip: `备份内容：${counts}。恢复后当前数据将被替换。`,
@@ -883,6 +1017,7 @@
           areas: d.areas || [], customers: d.customers || [], contracts: d.contracts || [],
           water: d.water || [], electric: d.electric || [], debts: d.debts || [], rents: d.rents || [],
           prepays: d.prepays || [], // 预存余额：不能漏，否则恢复后客户预存的钱全没了
+          property: d.property || [], // 物业费：老备份没有这个字段，补空数组即可
         }
         save(); markBackup(); stack = [{ type: 'home' }]; sheet = null; render(); toast('数据已恢复')
       },
@@ -949,11 +1084,27 @@
   }
   const openDebtForm = (areaId, id) => {
     const d = data.debts.find((x) => x.id === id)
-    sheet = { type: 'debtForm', areaId, id, name: d?.name || '', debtDate: d?.debtDate || '', amount: d?.amount ?? '', dueDate: d?.dueDate || '', paid: d?.paid ?? 0, note: d?.note || '' }; render()
+    sheet = { type: 'debtForm', areaId, id, name: d?.name || '', debtDate: d?.debtDate || '', amount: d?.amount ?? '', dueDate: d?.dueDate || '', paid: d ? paidOf(d) : 0, note: d?.note || '' }; render()
+  }
+  // 表单里手工改了「已付/已还」总额时，把流水重置成一笔，避免流水与总额对不上
+  const syncPaid = (rec, newPaid) => {
+    const np = Math.round(N(newPaid) * 100) / 100
+    if (!Array.isArray(rec.payments)) rec.payments = []
+    const cur = Math.round(sumPays(rec) * 100) / 100
+    if (cur > 0 && Math.abs(cur - np) > 0.001) {
+      rec.payments = np > 0 ? [{ id: uid(), date: todayStr(), amount: np }] : []
+    } else if (!rec.payments.length && np > 0 && !N(rec.paid)) {
+      rec.payments = [{ id: uid(), date: todayStr(), amount: np }]
+    }
+    rec.paid = np
+  }
+  const openPropertyForm = (areaId, id) => {
+    const p = (data.property || []).find((x) => x.id === id)
+    sheet = { type: 'propertyForm', areaId, id, name: p?.name || '', year: p?.year || String(new Date().getFullYear()), amount: p?.amount ?? '', paid: p ? paidOf(p) : 0, note: p?.note || '' }; render()
   }
   const openRentForm = (areaId, id) => {
     const r = data.rents.find((x) => x.id === id)
-    sheet = { type: 'rentForm', areaId, id, name: r?.name || '', area: r?.area ?? '', unitPrice: r?.unitPrice ?? '', rent: r?.rent ?? '', escalation: r?.escalation || '', signDate: r?.signDate || '', endDate: r?.endDate || '', paid: r?.paid ?? 0, payAmount: r?.payAmount ?? 0, note: r?.note || '' }; render()
+    sheet = { type: 'rentForm', areaId, id, name: r?.name || '', area: r?.area ?? '', unitPrice: r?.unitPrice ?? '', rent: r?.rent ?? '', escalation: r?.escalation || '', signDate: r?.signDate || '', endDate: r?.endDate || '', paid: r ? paidOf(r) : 0, payAmount: r?.payAmount ?? 0, note: r?.note || '' }; render()
   }
   const askDelete = (name, fn) => { confirmBox = { name, fn }; render() }
 
@@ -1095,8 +1246,8 @@
         ${saveBar(() => {
           const name = v('f_name'); if (!name) return toast('请填写姓名')
           const patch = { areaId: s.areaId, name, debtDate: v('f_debtdate'), amount: N(v('f_amount')), dueDate: v('f_due'), paid: N(v('f_paid')), note: v('f_note') }
-          if (s.id) Object.assign(data.debts.find((x) => x.id === s.id), patch)
-          else data.debts.unshift({ id: uid(), ...patch })
+          if (s.id) { const rec = data.debts.find((x) => x.id === s.id); Object.assign(rec, patch); syncPaid(rec, patch.paid) }
+          else data.debts.unshift({ id: uid(), ...patch, payments: N(patch.paid) > 0 ? [{ id: uid(), date: todayStr(), amount: N(patch.paid) }] : [] })
           save(); close(); toast('已保存')
         }, close, s.id && (() => askDelete(s.name, () => {
           data.debts = data.debts.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
@@ -1105,14 +1256,46 @@
       const d = data.debts.find((x) => x.id === s.id)
       title = `记录还款${d ? ' · ' + d.name : ''}`
       body = `
-        <div class="calc-tip">${ic('info', 16)} ${d ? `当前下欠 ¥${fmt(Math.max(0, N(d.amount) - N(d.paid)))}` : ''}</div>
+        <div class="calc-tip">${ic('info', 16)} ${d ? `当前下欠 ¥${fmt(Math.max(0, N(d.amount) - paidOf(d)))}` : ''}</div>
         ${input('f_pay', '本次还款金额（元）', s.amount, { type: 'number', placeholder: '0' })}
+        ${input('f_paydate', '还款日期', todayStr(), { type: 'date' })}
+        <div class="calc-tip">${ic('info', 16)} 每次还款单独记一笔日期和金额，明细里能看到是第几次、哪天还的。</div>
         ${saveBar(() => {
           const add = N(v('f_pay'))
           if (!(add > 0)) return toast('请输入还款金额')
           if (!d) return toast('记录不存在')
-          d.paid = N(d.paid) + add; save(); close(); toast('已记录还款 ¥' + fmt(add))
+          addPay(d, add, v('f_paydate')); save(); close(); toast('已记录还款 ¥' + fmt(add) + ' · ' + (v('f_paydate') || todayStr()))
         }, close, null, '确认还款')}`
+    } else if (s.type === 'propertyPay') {
+      const p = (data.property || []).find((x) => x.id === s.id)
+      title = `记录收款${p ? ' · ' + p.name : ''}`
+      body = `
+        <div class="calc-tip">${ic('info', 16)} ${p ? `当前未收 ¥${fmt(Math.max(0, N(p.amount) - paidOf(p)))}` : ''}</div>
+        ${input('f_pay', '本次收款金额（元）', s.amount, { type: 'number', placeholder: '0' })}
+        ${input('f_paydate', '收款日期', todayStr(), { type: 'date' })}
+        ${saveBar(() => {
+          const add = N(v('f_pay'))
+          if (!(add > 0)) return toast('请输入收款金额')
+          if (!p) return toast('记录不存在')
+          addPay(p, add, v('f_paydate')); save(); close(); toast('已记录收款 ¥' + fmt(add))
+        }, close, null, '确认收款')}`
+    } else if (s.type === 'propertyForm') {
+      title = s.id ? '编辑物业费' : '添加物业费'
+      body = `
+        ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '姓名' })}
+        <div class="form-row">${input('f_year', '年份', s.year || String(new Date().getFullYear()), { placeholder: '2026' })}${input('f_amount', '应收金额（元）', s.amount, { type: 'number', placeholder: '0' })}</div>
+        ${input('f_paid', '已收金额（元）', s.paid, { type: 'number', placeholder: '0' })}
+        <div class="calc-tip">${ic('info', 16)} 未收 = 应收 − 已收。之后每次收款单独记日期，可看出分几次交的。</div>
+        ${input('f_note', '备注', s.note, { placeholder: '选填' })}
+        ${saveBar(() => {
+          const name = v('f_name'); if (!name) return toast('请填写姓名')
+          const patch = { areaId: s.areaId, name, year: v('f_year'), amount: N(v('f_amount')), paid: N(v('f_paid')), note: v('f_note') }
+          if (s.id) { const rec = (data.property || []).find((x) => x.id === s.id); Object.assign(rec, patch); syncPaid(rec, patch.paid) }
+          else { if (!Array.isArray(data.property)) data.property = []; data.property.unshift({ id: uid(), ...patch, payments: N(patch.paid) > 0 ? [{ id: uid(), date: todayStr(), amount: N(patch.paid) }] : [] }) }
+          save(); close(); toast('已保存')
+        }, close, s.id && (() => askDelete(s.name, () => {
+          data.property = (data.property || []).filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
     } else if (s.type === 'rentForm') {
       title = s.id ? '编辑地租' : '添加地租'
       body = `
@@ -1127,8 +1310,8 @@
         ${saveBar(() => {
           const name = v('f_name'); if (!name) return toast('请填写姓名')
           const patch = { areaId: s.areaId, name, area: N(v('f_area')), unitPrice: N(v('f_unit')), rent: N(v('f_rent')), escalation: v('f_esc'), signDate: v('f_sign'), endDate: v('f_end'), paid: N(v('f_paid')), payAmount: N(v('f_pay')), note: v('f_note') }
-          if (s.id) Object.assign(data.rents.find((x) => x.id === s.id), patch)
-          else data.rents.unshift({ id: uid(), ...patch })
+          if (s.id) { const rec = data.rents.find((x) => x.id === s.id); Object.assign(rec, patch); syncPaid(rec, patch.paid) }
+          else data.rents.unshift({ id: uid(), ...patch, payments: N(patch.paid) > 0 ? [{ id: uid(), date: todayStr(), amount: N(patch.paid) }] : [] })
           save(); close(); toast('已保存')
         }, close, s.id && (() => askDelete(s.name, () => {
           data.rents = data.rents.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
@@ -1176,6 +1359,8 @@
       case 'debtDetail': return viewDebtDetail(view)
       case 'rentList': return viewRentList(view)
       case 'rentDetail': return viewRentDetail(view)
+      case 'propertyList': return viewPropertyList(view)
+      case 'propertyDetail': return viewPropertyDetail(view)
       case 'areaManage': return viewAreaManage()
       case 'about': return viewAbout()
       default: return viewHome()
@@ -1228,7 +1413,12 @@
 
   function bindNav() {
     document.querySelectorAll('[data-i]').forEach((el) => el.addEventListener('click', () => nav(NAV[+el.dataset.i])))
-    document.querySelectorAll('[data-a]').forEach((el) => el.addEventListener('click', () => ACT[+el.dataset.a]()))
+    // 行内快捷按钮（记还款/记收款）嵌在可点击的整行里：必须拦住冒泡，
+    // 否则点按钮会同时触发整行的跳转，用户看到的是「点了按钮却进了详情页」
+    document.querySelectorAll('[data-a]').forEach((el) => el.addEventListener('click', (e) => {
+      if (el.parentElement?.closest('[data-i]')) e.stopPropagation()
+      ACT[+el.dataset.a]()
+    }))
     const b = document.querySelector('[data-back]')
     if (b) b.addEventListener('click', back)
     const cancel = document.querySelector('[data-cancel]')
