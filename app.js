@@ -97,10 +97,18 @@
       { id: 'r9', areaId: 'a4', name: '吴晓燕', area: 6, unitPrice: 900, rent: 5400, escalation: '每年递增 4%', signDate: '2026-01-01', endDate: '2028-12-31', paid: 2700, payAmount: 2700, note: '' },
       { id: 'r10', areaId: 'a4', name: '郑大山', area: 5.2, unitPrice: 800, rent: 4160, escalation: '三年不变', signDate: '2024-06-01', endDate: '2026-05-31', paid: 4160, payAmount: 0, note: '' },
     ],
+    // 预存水/电费：客户先存钱，抄表时自动扣，余额看得见
+    prepays: [
+      { id: 'p1', areaId: 'a1', customerId: 'c1', module: 'water', amount: 300, baseReading: 126, date: '2026-06-08', price: 0.6 },
+      { id: 'p2', areaId: 'a2', customerId: 'c3', module: 'water', amount: 300, baseReading: 2484, date: '2026-06-08', price: 0.6 },
+      { id: 'p3', areaId: 'a3', customerId: 'c5', module: 'electric', amount: 500, baseReading: 760, date: '2026-06-08', price: 0.85 },
+      { id: 'p4', areaId: 'a1', customerId: 'c2', module: 'electric', amount: 200, baseReading: 640, date: '2026-06-08', price: 0.85 },
+    ],
   }
 
   // 正式版首次打开是空白的，由使用者自己建片区、录客户；示例数据只在演示版里出现
-  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [] })
+  // prepays: 预存水/电费。每笔记录「预存金额 + 当时的底数读数」，之后抄表按单价自动扣减
+  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [], prepays: [] })
   let data
   try {
     const raw = localStorage.getItem(STORE_KEY)
@@ -110,6 +118,7 @@
       // 早期试用的机器上存的是示例数据，原样不动会让人以为是自己录的，这里自动清成空白
       const isUntouchedSeed = JSON.stringify(parsed) === JSON.stringify(seed)
       data = isUntouchedSeed ? blank() : parsed
+      if (!Array.isArray(data.prepays)) data.prepays = []
     } else data = blank()
   } catch {
     data = isDemo ? JSON.parse(JSON.stringify(seed)) : blank()
@@ -128,10 +137,58 @@
   // 水电费：用量 = 上月度数 − 本月度数；总计 = 用量 × 单价 + 额外费用（含水机费用、损耗）
   // 兼容旧备份：老数据只有 amount 字段，没有读数时直接沿用金额
   const hasReading = (r) => r && (r.reading !== undefined || r.prev !== undefined)
-  const useAmount = (r) => Math.max(0, N(r.prev) - N(r.reading))
+  // 用量取两读数之差的绝对值：不管先填上月还是本月，都不会算成 0
+  const useAmount = (r) => Math.abs(N(r.prev) - N(r.reading))
   const utilityTotal = (r) => hasReading(r)
     ? Math.round((useAmount(r) * N(r.price) + N(r.extra)) * 100) / 100
     : N(r.amount)
+
+  // ---- 预存余额 ----
+  // 每笔预存 = 存的金额 + 存钱时的底数读数。
+  // 之后该户每次抄表，按「第一次抄表读数 − 底数」× 单价 扣钱。
+  // 余额 = 预存总额 − 已用金额。
+  const prepaysOf = (customerId, module) =>
+    (data.prepays || []).filter((p) => p.customerId === customerId && p.module === module)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+
+  const readingsOf = (customerId, module) =>
+    (module === 'water' ? data.water : data.electric)
+      .filter((r) => r.customerId === customerId).sort((a, b) => String(a.month).localeCompare(String(b.month)))
+
+  // 预存账户汇总：已存、已用、余额、当前底数
+  function prepayState(customerId, module) {
+    const ps = prepaysOf(customerId, module)
+    if (!ps.length) return null
+    const rows = readingsOf(customerId, module)
+    let totalIn = 0, totalUsed = 0
+    // 按时间顺序逐笔预存处理：每笔从自己的底数开始，用到下一次预存为止
+    for (let i = 0; i < ps.length; i++) {
+      const cur = ps[i]
+      const nextDate = ps[i + 1] ? ps[i + 1].date : null
+      totalIn += N(cur.amount)
+      const base = N(cur.baseReading)
+      const inWindow = rows.filter((r) => {
+        const t = String(r.month) + '-01'
+        return t >= String(cur.date) && (!nextDate || t < String(nextDate))
+      })
+      // 用窗口内最后一次读数算已用量
+      const last = inWindow[inWindow.length - 1]
+      if (last) {
+        const used = Math.abs(N(last.reading) - base)
+        totalUsed += used * N(last.price || cur.price || 0)
+      }
+    }
+    const balance = Math.round((totalIn - totalUsed) * 100) / 100
+    const lastRow = rows[rows.length - 1]
+    return {
+      totalIn: Math.round(totalIn * 100) / 100,
+      totalUsed: Math.round(totalUsed * 100) / 100,
+      balance,
+      baseReading: N(ps[ps.length - 1].baseReading),
+      currentReading: lastRow ? N(lastRow.reading) : null,
+      low: balance <= 0,
+    }
+  }
   // 到期提醒：返回 { label, level }。level = overdue / expired / soon / normal / done
   // mode 'due'(欠账) 过期显示「已逾期」红色；mode 'expiry'(地租合同到期) 过期显示「已到期」橙色，只作提示
   const dueInfo = (dateStr, done, mode = 'due') => {
@@ -468,15 +525,17 @@
       body: `
         <div class="page-desc">整片区的${unit}费一目了然。绿色=已交，红色=未交。点客户看每月记录。</div>
         ${searchBar('搜索客户姓名')}
-        ${list.length ? `<div class="utility-head"><span>客户</span><span>上月−本月</span><span>单价</span><span>额外</span><span>总计</span></div>
+        ${list.length ? `<div class="utility-head"><span>客户</span><span>抄表 上月→本月</span><span>单价</span><span>额外</span><span>总计</span></div>
         <div class="utility-list">
           ${list.filter((c) => !query || c.name.includes(query)).map((c) => {
             const r = latestReading(key, c.id)
             const total = r ? utilityTotal(r) : 0
             const cellClass = r && !r.paid ? 'unpaid' : 'paid'
+            const ps = prepayState(c.id, view.module)
+            const balTag = ps ? `<em class="u-bal ${ps.low ? 'low' : ''}">余¥${fmt(ps.balance)}</em>` : ''
             return `<button class="utility-row ${cellClass}" ${I({ type: 'utilityMonths', module: view.module, areaId: view.areaId, customerId: c.id })}>
-              <span class="u-name">${esc(c.name)}</span>
-              <span class="u-read">${r && hasReading(r) ? `${fmt(r.prev)} − ${fmt(r.reading)} <em>用${fmt(useAmount(r))}</em>` : '—'}</span>
+              <span class="u-name">${esc(c.name)}${balTag}</span>
+              <span class="u-read">${r && hasReading(r) ? `${fmt(r.prev)}→${fmt(r.reading)} <em>用${fmt(useAmount(r))}</em>` : '—'}</span>
               <span class="u-price">${r && hasReading(r) ? '¥' + fmt(r.price) : '—'}</span>
               <span class="u-extra">${r && hasReading(r) ? '¥' + fmt(r.extra) : '—'}</span>
               <span class="u-total">¥${fmt(total)}</span>
@@ -501,6 +560,20 @@
       body: `
         <div class="detail-head"><span class="detail-avatar">${ic(isWater ? 'water' : 'bolt', 24)}</span>
           <div><h2>累计 ¥ ${fmt(total)}</h2><p>共 ${list.length} 个月记录${unpaid > 0 ? ` · <span style="color:var(--danger)">未交 ¥${fmt(unpaid)}</span>` : ''}</p></div></div>
+        ${(() => {
+          const ps = prepayState(view.customerId, view.module)
+          if (!ps) return `<div class="prepay-card empty"><div class="pp-main"><span class="pp-label">预存${unit}</span><span class="pp-value">未设置</span></div>
+            <button class="pp-btn" ${A(() => { sheet = { type: 'prepayForm', module: view.module, areaId: view.areaId, customerId: view.customerId }; render() })}>添加预存</button></div>`
+          return `<div class="prepay-card ${ps.low ? 'low' : ''}">
+            <div class="pp-main">
+              <span class="pp-label">预存余额</span>
+              <span class="pp-value">¥${fmt(ps.balance)}</span>
+              <span class="pp-sub">已存 ¥${fmt(ps.totalIn)} · 已用 ¥${fmt(ps.totalUsed)}${ps.currentReading !== null ? ` · 底数 ${fmt(ps.baseReading)} → 现 ${fmt(ps.currentReading)}` : ''}</span>
+            </div>
+            <button class="pp-btn" ${A(() => { sheet = { type: 'prepayForm', module: view.module, areaId: view.areaId, customerId: view.customerId }; render() })}>充值</button>
+          </div>
+          ${ps.low ? `<div class="calc-tip warn">${ic('info', 16)} 预存已用完，记得跟客户结算。</div>` : ''}`
+        })()}
         <div class="section-title"><span>每月记录</span><span>点记录可编辑 / 标记交费</span></div>
         <div class="list">
           ${list.map((r) => {
@@ -512,7 +585,7 @@
                 <span class="um-badge ${due.level}">${esc(due.label)}</span>
               </button>
               <div class="um-detail">
-                <span>上月 ${fmt(r.prev)} − 本月 ${fmt(r.reading)} = 用${fmt(useAmount(r))}</span>
+                <span>上月 ${fmt(r.prev)} → 本月 ${fmt(r.reading)}，用量 ${fmt(useAmount(r))}</span>
                 <span>用量 ${fmt(useAmount(r))} × ¥${fmt(r.price)}</span>
                 ${N(r.extra) ? `<span>额外 ¥${fmt(r.extra)}</span>` : ''}
                 ${r.note ? `<span>备注：${esc(r.note)}</span>` : ''}
@@ -941,6 +1014,25 @@
         }, close, s.id && (() => askDelete(s.month, () => {
           data[s.key] = data[s.key].filter((x) => x.id !== s.id); save(); close(); toast('已删除')
         })))}`
+    } else if (s.type === 'prepayForm') {
+      const isWater = s.module === 'water'
+      const name = customerName(s.customerId)
+      const ps = prepayState(s.customerId, s.module)
+      title = `预存${isWater ? '水费' : '电费'} · ${name}`
+      body = `
+        <div class="page-desc">记下客户预存了多少钱、当时表上是多少度。以后每次抄表，App 会自动按单价扣减，随时能看到还剩多少。</div>
+        ${ps ? `<div class="calc-tip">${ic('info', 16)} 当前余额 <b>¥${fmt(ps.balance)}</b>（已存 ¥${fmt(ps.totalIn)}，已用 ¥${fmt(ps.totalUsed)}）</div>` : ''}
+        ${input('f_amount', '本次预存金额（元）*', '', { type: 'number', placeholder: '如 300', required: true })}
+        ${input('f_base', '存钱时表上读数（底数）', '', { type: 'number', placeholder: '如 126' })}
+        ${input('f_date', '预存日期', new Date().toISOString().slice(0, 10), { type: 'date' })}
+        ${input('f_pprice', '单价（元/度）', '', { type: 'number', placeholder: '如 0.6' })}
+        ${saveBar(() => {
+          const amount = N(v('f_amount')); if (!amount) return toast('请填写预存金额')
+          if (!Array.isArray(data.prepays)) data.prepays = []
+          data.prepays.push({ id: uid(), areaId: s.areaId, customerId: s.customerId, module: s.module,
+            amount, baseReading: N(v('f_base')), date: v('f_date') || new Date().toISOString().slice(0, 10), price: N(v('f_pprice')) })
+          save(); close(); toast('预存已记录')
+        }, close)}`
     } else if (s.type === 'debtForm') {
       title = s.id ? '编辑欠账' : '添加欠账'
       body = `
