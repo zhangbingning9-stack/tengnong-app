@@ -1,5 +1,5 @@
 // 腾农花卉 · Service Worker（离线可用 + 桌面图标）
-const CACHE = 'tengnong-v4'
+const CACHE = 'tengnong-v5'
 const CORE = [
   './',
   './index.html',

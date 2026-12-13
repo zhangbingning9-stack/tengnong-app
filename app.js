@@ -126,10 +126,39 @@
   // 演示模式每次进入都从干净的演示数据开始
   if (isDemo) { data = JSON.parse(JSON.stringify(seed)); try { localStorage.setItem(DEMO_KEY, JSON.stringify(data)) } catch {} }
 
-  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)) } catch {} }
+  const MOD_KEY = 'tengnong-last-edit'
+  let saveFailed = false
+  const save = () => {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(data))
+      localStorage.setItem(MOD_KEY, new Date().toISOString())
+      saveFailed = false
+      return true
+    } catch {
+      // 存储不可用 / 空间满：绝不能让人以为已经存好了
+      saveFailed = true
+      try { toast('保存失败！请检查浏览器是否禁止存储，数据只在当前页面有效，请立刻「一键保存数据」') } catch {}
+      return false
+    }
+  }
   const BACKUP_KEY = 'tengnong-last-backup'
   const lastBackup = () => { try { return localStorage.getItem(BACKUP_KEY) || '' } catch { return '' } }
-  const markBackup = () => { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()) } catch {} }
+  const markBackup = () => {
+    const t = new Date().toISOString()
+    try {
+      localStorage.setItem(BACKUP_KEY, t)
+      localStorage.setItem(MOD_KEY, t) // 备份完成，清掉"有改动没保存"标记
+    } catch {}
+  }
+  // 备份提醒：改过数据但没重新备份时，明确提示，避免显示旧日期误导
+  const backupText = () => {
+    if (saveFailed) return '⚠ 当前改动没能存到手机，请立刻一键保存数据'
+    const b = lastBackup()
+    if (!b) return '还没保存过，建议现在保存一次'
+    const m = (() => { try { return localStorage.getItem(MOD_KEY) || '' } catch { return '' } })()
+    if (m && m > b) return '⚠ 改过数据还没重新保存，建议再保存一次'
+    return `上次保存：${b.slice(0, 10)}`
+  }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   const fmt = (n) => Number.isFinite(+n) ? (+n).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '0'
@@ -153,7 +182,10 @@
 
   const readingsOf = (customerId, module) =>
     (module === 'water' ? data.water : data.electric)
-      .filter((r) => r.customerId === customerId).sort((a, b) => String(a.month).localeCompare(String(b.month)))
+      .filter((r) => r.customerId === customerId)
+      .map((r, i) => ({ r, i }))
+      .sort((a, b) => String(a.r.month).localeCompare(String(b.r.month)) || a.i - b.i)
+      .map((x) => x.r)
 
   // 预存账户汇总：已存、已用、余额、当前底数
   function prepayState(customerId, module) {
@@ -167,15 +199,16 @@
       const nextDate = ps[i + 1] ? ps[i + 1].date : null
       totalIn += N(cur.amount)
       const base = N(cur.baseReading)
+      const monthStart = (date) => String(date || '').slice(0, 7) + '-01'
       const inWindow = rows.filter((r) => {
         const t = String(r.month) + '-01'
-        return t >= String(cur.date) && (!nextDate || t < String(nextDate))
+        return t >= monthStart(cur.date) && (!nextDate || t < monthStart(nextDate))
       })
-      // 用窗口内最后一次读数算已用量
+      // 同月多条取最后录入的一条作为月末读数（排序稳定，结果确定）
       const last = inWindow[inWindow.length - 1]
       if (last) {
         const used = Math.abs(N(last.reading) - base)
-        totalUsed += used * N(last.price || cur.price || 0)
+        totalUsed += used * N(cur.price || last.price || 0)
       }
     }
     const balance = Math.round((totalIn - totalUsed) * 100) / 100
@@ -184,6 +217,7 @@
       totalIn: Math.round(totalIn * 100) / 100,
       totalUsed: Math.round(totalUsed * 100) / 100,
       balance,
+      lastId: ps[ps.length - 1].id,
       baseReading: N(ps[ps.length - 1].baseReading),
       currentReading: lastRow ? N(lastRow.reading) : null,
       low: balance <= 0,
@@ -259,9 +293,15 @@
   const back = () => { if (stack.length > 1) stack.pop(); render() }
   const goHome = () => { stack = [{ type: 'home' }]; query = ''; render() }
   const toast = (m) => {
-    toastMsg = m; render()
+    // 只更新提示条，不重绘整页 —— 否则表单里刚填的内容会被清空
+    toastMsg = m
+    const slot = document.getElementById('toastSlot')
+    if (slot) slot.innerHTML = `<div class="toast">${esc(m)}</div>`
     clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => { toastMsg = ''; const t = document.querySelector('.toast'); if (t) t.remove() }, 1800)
+    toastTimer = setTimeout(() => {
+      toastMsg = ''
+      const t = document.querySelector('.toast'); if (t) t.remove()
+    }, 1800)
   }
 
   /* ---------- 通用片段 ---------- */
@@ -372,7 +412,7 @@
             <span class="backup-icon">${ic('check', 22)}</span>
             <div class="backup-head-txt">
               <strong>换手机、换电脑，数据不丢</strong>
-              <span>${lastBackup() ? `上次保存：${lastBackup().slice(0, 10)}` : '还没保存过，建议现在保存一次'}</span>
+              <span>${backupText()}</span>
             </div>
           </div>
           <div class="backup-actions">
@@ -570,7 +610,7 @@
               <span class="pp-value">¥${fmt(ps.balance)}</span>
               <span class="pp-sub">已存 ¥${fmt(ps.totalIn)} · 已用 ¥${fmt(ps.totalUsed)}${ps.currentReading !== null ? ` · 底数 ${fmt(ps.baseReading)} → 现 ${fmt(ps.currentReading)}` : ''}</span>
             </div>
-            <button class="pp-btn" ${A(() => { sheet = { type: 'prepayForm', module: view.module, areaId: view.areaId, customerId: view.customerId }; render() })}>充值</button>
+            <button class="pp-btn" ${A(() => { sheet = { type: 'prepayForm', module: view.module, areaId: view.areaId, customerId: view.customerId, id: ps.lastId }; render() })}>充值</button>
           </div>
           ${ps.low ? `<div class="calc-tip warn">${ic('info', 16)} 预存已用完，记得跟客户结算。</div>` : ''}`
         })()}
@@ -626,7 +666,8 @@
                 <span class="list-meta ${left > 0 ? 'tone-red' : 'tone-green'}">${left > 0 ? `下欠 ¥${fmt(left)}` : '已结清'}</span>
               </span>
               <span class="list-chevron">${ic('right', 18)}</span>
-            </button>`
+            </button>
+            ${left > 0 ? `<button class="quick-pay" ${A(() => { sheet = { type: 'debtPay', id: d.id, amount: left }; render() })}>记还款</button>` : ''}`
           }).join('') || empty('该片区暂无欠账', addFn)}
         </div>`,
       fab: addFn, search: true,
@@ -794,7 +835,7 @@
   // 解析备份码，成功返回数据对象，失败返回 null；兼容 TN1/TN2/裸 JSON
   const parseBackupCode = async (code) => {
     try {
-      const raw = String(code || '').trim()
+      const raw = String(code || '').replace(/\s+/g, '')
       if (!raw) return null
       let json = ''
       if (raw.startsWith('TN2:')) {
@@ -809,7 +850,11 @@
       }
       const parsed = JSON.parse(json)
       const d = parsed && parsed.data ? parsed.data : parsed
-      return d && Array.isArray(d.areas) ? d : null
+      if (!d || typeof d !== 'object') return null
+      // 六个模块必须齐全，缺任何一个都说明备份码坏了/复制不全，绝不能恢复成残缺数据
+      const keys = ['areas', 'customers', 'contracts', 'water', 'electric', 'debts', 'rents']
+      if (!keys.every((k) => Array.isArray(d[k]))) return null
+      return d
     } catch { return null }
   }
 
@@ -825,8 +870,8 @@
     if (!code.trim()) return toast('请先粘贴备份码')
     toast('正在检查备份码…')
     const d = await parseBackupCode(code)
-    if (!d) return toast('备份码不对或设备不支持解压，请检查是否复制完整')
-    const counts = `${(d.customers || []).length} 位客户 / ${(d.contracts || []).length} 份合同 / ${(d.areas || []).length} 个片区`
+    if (!d) return toast('这串文字不对或没复制完整，请检查后重试')
+    const counts = `${d.areas.length} 片区 · ${d.customers.length} 客户 · ${d.contracts.length} 合同 · 水${d.water.length}笔 · 电${d.electric.length}笔 · 欠账${d.debts.length}笔 · 地租${d.rents.length}笔 · 预存${(d.prepays || []).length}笔`
     confirmBox = {
       title: '用这份备份恢复数据？',
       tip: `备份内容：${counts}。恢复后当前数据将被替换。`,
@@ -837,8 +882,9 @@
         data = {
           areas: d.areas || [], customers: d.customers || [], contracts: d.contracts || [],
           water: d.water || [], electric: d.electric || [], debts: d.debts || [], rents: d.rents || [],
+          prepays: d.prepays || [], // 预存余额：不能漏，否则恢复后客户预存的钱全没了
         }
-        save(); stack = [{ type: 'home' }]; sheet = null; render(); toast('数据已恢复')
+        save(); markBackup(); stack = [{ type: 'home' }]; sheet = null; render(); toast('数据已恢复')
       },
     }
     sheet = null
@@ -865,7 +911,7 @@
         <div class="section-title"><span>数据保管</span></div>
         <div class="calc-tip">${ic('info', 16)} 换设备前，回到首页点「一键保存数据」，复制那串文字存到微信收藏；换新设备后点「一键恢复数据」，把文字粘回来即可。</div>
         <div class="list">
-          ${listItem({ title: '一键保存数据', subtitle: lastBackup() ? `上次保存：${lastBackup().slice(0, 10)}` : '还没保存过，建议保存一次', iconName: 'check', act: exportData })}
+          ${listItem({ title: '一键保存数据', subtitle: backupText(), iconName: 'check', act: exportData })}
           ${listItem({ title: '一键恢复数据', subtitle: '把之前存的备份码粘回来，数据全回来', iconName: 'swap', act: importData })}
         </div>
         <div class="section-title"><span>数据操作</span></div>
@@ -1029,10 +1075,14 @@
         ${saveBar(() => {
           const amount = N(v('f_amount')); if (!amount) return toast('请填写预存金额')
           if (!Array.isArray(data.prepays)) data.prepays = []
-          data.prepays.push({ id: uid(), areaId: s.areaId, customerId: s.customerId, module: s.module,
-            amount, baseReading: N(v('f_base')), date: v('f_date') || new Date().toISOString().slice(0, 10), price: N(v('f_pprice')) })
-          save(); close(); toast('预存已记录')
-        }, close)}`
+          const patch = { amount, baseReading: N(v('f_base')), date: v('f_date') || new Date().toISOString().slice(0, 10), price: N(v('f_pprice')) }
+          const exist = s.id && data.prepays.find((x) => x.id === s.id)
+          if (exist) Object.assign(exist, patch)
+          else data.prepays.push({ id: uid(), areaId: s.areaId, customerId: s.customerId, module: s.module, ...patch })
+          save(); close(); toast(s.id ? '预存已修改' : '预存已记录')
+        }, close, s.id && (() => askDelete('这笔预存', () => {
+          data.prepays = data.prepays.filter((x) => x.id !== s.id); save(); close(); toast('预存已删除')
+        })))}`
     } else if (s.type === 'debtForm') {
       title = s.id ? '编辑欠账' : '添加欠账'
       body = `
@@ -1086,7 +1136,7 @@
     } else if (s.type === 'backup') {
       title = '保存数据（备份码）'
       body = `
-        <div class="calc-tip">${ic('info', 16)} 下面这串文字就是你全部的数据（TN2 开头，已压缩）。点「复制备份码」，粘贴到微信「文件传输助手」发给自己，或存进收藏；换手机后粘贴回来即可恢复。老设备生成的 TN1 开头备份码同样能恢复。</div>
+        <div class="calc-tip">${ic('info', 16)} 下面这串文字就是你全部的数据。点「复制备份码」，粘贴到微信「文件传输助手」发给自己，或存进收藏；换手机后粘贴回来即可恢复。</div>
         <button class="backup-code" ${A(async () => {
           const ok = await copyText(s.code)
           toast(ok ? '已复制，去微信收藏粘贴保存' : '复制失败，请长按下面文字手动复制')
@@ -1097,9 +1147,9 @@
     } else if (s.type === 'restore') {
       title = '恢复数据'
       body = `
-        <div class="calc-tip">${ic('info', 16)} 把之前保存的备份码粘贴到下面，点「下一步」就能恢复全部数据。以 TN1: 或 TN2: 开头。</div>
+        <div class="calc-tip">${ic('info', 16)} 把之前保存的那串文字粘贴到下面，点「下一步」就能恢复全部数据。</div>
         <label class="input-field"><span class="input-label">粘贴备份码</span>
-          <textarea id="restoreCode" class="backup-textarea" placeholder="以 TN1: 或 TN2: 开头的那串文字，长按粘贴"></textarea>
+          <textarea id="restoreCode" class="backup-textarea" placeholder="把上次保存的那串文字粘贴到这里"></textarea>
         </label>
         ${saveBar(confirmRestore, close, null, '下一步')}`
     }
@@ -1165,7 +1215,7 @@
           <button class="${confirmBox.danger === false ? 'primary-btn' : 'danger-solid-btn'}" data-confirm="1">${esc(confirmBox.okText || '确认删除')}</button>
         </div>
       </div></div>` : ''}
-      ${toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : ''}`
+      <div id="toastSlot">${toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : ''}</div>`
     bindNav()
   }
 
