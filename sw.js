@@ -1,5 +1,5 @@
 // 腾农花卉 · Service Worker（离线可用 + 桌面图标）
-const CACHE = 'tengnong-v6'
+const CACHE = 'tengnong-v3-icon'
 const CORE = [
   './',
   './index.html',
@@ -9,7 +9,8 @@ const CORE = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
 ]
 
 self.addEventListener('install', (e) => {
