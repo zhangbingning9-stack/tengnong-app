@@ -196,6 +196,7 @@ svg{display:block}
 .backup-code{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:var(--r-sm);background:var(--primary);color:var(--on-primary);font-size:var(--fs-md);font-weight:600;margin:var(--sp-3) 0}
 .backup-code:active{opacity:.85}
 .backup-textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg);color:var(--text);font-size:12px;line-height:1.5;word-break:break-all;resize:vertical}
+.backup-file-btn{width:100%;margin:var(--sp-3) 0 var(--sp-2)}
 
 /* 水电费：整片区一览表 */
 .utility-head{display:grid;grid-template-columns:1.4fr 2fr .8fr .8fr 1fr;gap:4px;padding:8px var(--sp-3);font-size:var(--fs-xs);color:var(--muted);font-weight:600}

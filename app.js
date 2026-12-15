@@ -302,6 +302,8 @@
     check: '<path d="m20 6-11 11-5-5"/>',
     copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     swap: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
+    download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
   }
   const ic = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`
 
@@ -472,7 +474,7 @@
             <button class="backup-btn primary" ${A(exportData)}>${ic('check', 18)} 一键保存数据</button>
             <button class="backup-btn" ${A(importData)}>${ic('swap', 18)} 一键恢复数据</button>
           </div>
-          <p class="backup-hint">换设备前点「保存」，复制那串文字存到微信收藏；换新设备后点「恢复」，把文字粘回来，数据就全回来了。</p>
+          <p class="backup-hint">换设备前点「保存」，复制备份码或导出 .txt 文本存好；换新设备后点「恢复」，粘贴备份码或导入文件，数据就全回来了。</p>
         </div>`}
         <div class="list" style="margin-top:var(--sp-4)">
           ${listItem({ title: '片区管理', subtitle: '添加 / 删除 / 修改片区名称', iconName: 'pin', go: { type: 'areaManage' } })}
@@ -955,6 +957,40 @@
     } catch { return false }
   }
 
+  // 备份文件名：腾农花卉-备份-20261215-1145.txt
+  const backupFileName = () => {
+    const d = new Date(), p = (n) => String(n).padStart(2, '0')
+    return `腾农花卉-备份-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.txt`
+  }
+
+  // 浏览器下载纯文本：电脑、手机浏览器通用
+  const downloadText = (text, filename) => {
+    try {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = filename; a.style.display = 'none'
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+      return true
+    } catch { return false }
+  }
+
+  // 导出备份文本：浏览器走下载；安卓 App 里走原生保存（存到手机的「下载」里）
+  const exportText = (code) => {
+    const filename = backupFileName()
+    try {
+      if (window.TNAndroid && typeof window.TNAndroid.saveTextFile === 'function') {
+        const r = window.TNAndroid.saveTextFile(filename, code)
+        if (r === 'PERMISSION') return toast('请允许存储权限，再点一次「导出文本文件」')
+        if (r) return toast('已保存到「下载」：' + filename)
+        return toast('保存失败，请改用「复制备份码」')
+      }
+    } catch {}
+    if (downloadText(code, filename)) toast('已开始下载：' + filename)
+    else toast('导出失败，请改用「复制备份码」')
+  }
+
   // 一键保存：把备份码显示出来让用户复制（压缩是异步的）
   const exportData = async () => {
     toast('正在生成备份码…')
@@ -1045,7 +1081,7 @@
           ${listItem({ title: '回到演示初始状态', subtitle: '录坏了一条，点这里从头重来', iconName: 'info', act: resetDemo })}
         </div>` : `
         <div class="section-title"><span>数据保管</span></div>
-        <div class="calc-tip">${ic('info', 16)} 换设备前，回到首页点「一键保存数据」，复制那串文字存到微信收藏；换新设备后点「一键恢复数据」，把文字粘回来即可。</div>
+        <div class="calc-tip">${ic('info', 16)} 换设备前，回到首页点「一键保存数据」，可以复制备份码，也可以导出 .txt 文本文件；换新设备后点「一键恢复数据」，粘贴备份码或选择这个 .txt 文件即可。</div>
         <div class="list">
           ${listItem({ title: '一键保存数据', subtitle: backupText(), iconName: 'check', act: exportData })}
           ${listItem({ title: '一键恢复数据', subtitle: '把之前存的备份码粘回来，数据全回来', iconName: 'swap', act: importData })}
@@ -1323,20 +1359,25 @@
     } else if (s.type === 'backup') {
       title = '保存数据（备份码）'
       body = `
-        <div class="calc-tip">${ic('info', 16)} 下面这串文字就是你全部的数据。点「复制备份码」，粘贴到微信「文件传输助手」发给自己，或存进收藏；换手机后粘贴回来即可恢复。</div>
-        <button class="backup-code" ${A(async () => {
-          const ok = await copyText(s.code)
-          toast(ok ? '已复制，去微信收藏粘贴保存' : '复制失败，请长按下面文字手动复制')
-        })}>${ic('copy', 18)} 复制备份码</button>
+        <div class="calc-tip">${ic('info', 16)} 下面这串文字就是你全部的数据。你可以「复制备份码」，也可以「导出文本文件」存到手机或电脑；换设备后粘贴备份码或导入这个文件即可恢复。</div>
+        <div class="backup-actions" style="margin:var(--sp-3) 0">
+          <button class="backup-btn primary" ${A(async () => {
+            const ok = await copyText(s.code)
+            toast(ok ? '已复制，去微信收藏粘贴保存' : '复制失败，请长按下面文字手动复制')
+          })}>${ic('copy', 18)} 复制备份码</button>
+          <button class="backup-btn" ${A(() => exportText(s.code))}>${ic('download', 18)} 导出文本文件</button>
+        </div>
         <textarea id="backupText" class="backup-textarea" readonly>${esc(s.code)}</textarea>
-        <div class="calc-tip">如果上面按钮复制不了，就长按这段文字，选「全选 → 复制」。</div>
-        ${saveBar(() => { render(); toast('保存好了，记得把备份码粘贴到微信收藏存起来') }, close, null, '我已存好')}`
+        <div class="calc-tip">如果按钮复制不了，就长按这段文字，选「全选 → 复制」。导出的 .txt 文件里就是这串文字：手机上存在「下载」里，电脑浏览器存到下载文件夹。</div>
+        ${saveBar(() => { render(); toast('保存好了，记得把备份码存进微信收藏，或留好导出的 .txt 文件') }, close, null, '我已存好')}`
     } else if (s.type === 'restore') {
       title = '恢复数据'
       body = `
-        <div class="calc-tip">${ic('info', 16)} 把之前保存的那串文字粘贴到下面，点「下一步」就能恢复全部数据。</div>
-        <label class="input-field"><span class="input-label">粘贴备份码</span>
-          <textarea id="restoreCode" class="backup-textarea" placeholder="把上次保存的那串文字粘贴到这里"></textarea>
+        <div class="calc-tip">${ic('info', 16)} 把之前保存的备份码粘贴到下面，或者选择之前导出的 .txt 文件；手机、电脑都能用。点「下一步」恢复全部数据。</div>
+        <button class="backup-btn backup-file-btn" ${A(() => document.getElementById('restoreFile')?.click())}>${ic('file', 18)} 选择备份文本（.txt）</button>
+        <input id="restoreFile" type="file" accept=".txt,text/plain" hidden />
+        <label class="input-field"><span class="input-label">粘贴备份码，或选文件后核对内容</span>
+          <textarea id="restoreCode" class="backup-textarea" placeholder="把上次保存的那串文字粘贴到这里；也可以点上面的按钮选择 .txt 文件"></textarea>
         </label>
         ${saveBar(confirmRestore, close, null, '下一步')}`
     }
@@ -1433,6 +1474,22 @@
     if (bd) bd.addEventListener('mousedown', (e) => { if (e.target === bd) { sheet = null; render() } })
     const search = document.getElementById('searchInput')
     if (search) search.addEventListener('input', (e) => { query = e.target.value; rerenderFocus() })
+    // 恢复数据：选择之前导出的 .txt 备份文件，读进文本框
+    const restoreFile = document.getElementById('restoreFile')
+    if (restoreFile) restoreFile.addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]
+      if (!f) return
+      if (f.size > 5 * 1024 * 1024) { toast('文件太大了，不像备份文本'); e.target.value = ''; return }
+      const reader = new FileReader()
+      reader.onload = () => {
+        const ta = document.getElementById('restoreCode')
+        if (ta) ta.value = String(reader.result || '').replace(/^\uFEFF/, '').trim()
+        toast('已读取文件，请核对内容后点「下一步」')
+      }
+      reader.onerror = () => toast('文件读取失败，请重试')
+      reader.readAsText(f, 'utf-8')
+      e.target.value = ''
+    })
     // 水电费表单：实时预览用量与总计
     if (document.getElementById('uTotalPreview')) {
       const preview = () => {
