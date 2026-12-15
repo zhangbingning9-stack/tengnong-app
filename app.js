@@ -572,9 +572,9 @@
     return {
       title: '客户信息', subtitle: areaName(view.areaId), tabActive: 'customer',
       body: `
-        ${searchBar('搜索姓名 / 住址')}
+        ${searchBar('搜索姓名 / 住址 / 身份证号')}
         <div class="list">
-          ${list.filter((c) => !query || c.name.includes(query) || c.address.includes(query)).map((c) => listItem({
+          ${list.filter((c) => !query || c.name.includes(query) || c.address.includes(query) || (c.idno || '').toUpperCase().includes(query.toUpperCase())).map((c) => listItem({
             title: c.name, subtitle: `${c.gender} · ${age(c.birthday)} 岁 · ${fmt(c.landArea)} 亩`,
             iconName: 'users', go: { type: 'customerDetail', id: c.id },
           })).join('') || empty('该片区暂无客户', addFn)}
@@ -594,6 +594,7 @@
           <div><h2>${esc(c.name)}</h2><p>${esc(c.gender)} · ${age(c.birthday)} 岁 · ${esc(areaName(c.areaId))}</p></div></div>
         <div class="field-list">
           ${field('姓名', c.name)}${field('性别', c.gender)}${field('出生年月日', c.birthday || '—')}
+          ${field('身份证号', c.idno || '—')}
           ${field('年龄', `${age(c.birthday)} 岁`, true)}${field('家庭住址', c.address)}
           ${field('所在片区', areaName(c.areaId))}${field('租种面积', `${fmt(c.landArea)} 亩`, true)}
         </div>`,
@@ -1066,7 +1067,7 @@
   }
   const openCustomerForm = (areaId, id) => {
     const c = data.customers.find((x) => x.id === id)
-    sheet = { type: 'customerForm', areaId, id, name: c?.name || '', gender: c?.gender || '男', birthday: c?.birthday || '', address: c?.address || '', landArea: c?.landArea ?? '' }; render()
+    sheet = { type: 'customerForm', areaId, id, name: c?.name || '', gender: c?.gender || '男', birthday: c?.birthday || '', idno: c?.idno || '', address: c?.address || '', landArea: c?.landArea ?? '' }; render()
   }
   const openContractForm = (kind, areaId, id) => {
     const c = data.contracts.find((x) => x.id === id)
@@ -1145,13 +1146,16 @@
         ${input('f_name', '姓名 *', s.name, { required: true, placeholder: '客户姓名' })}
         <div class="form-row">${input('f_gender', '性别', s.gender, { options: ['男', '女'] })}${input('f_birthday', '出生年月日', s.birthday, { type: 'date' })}</div>
         <div class="calc-tip">${ic('info', 16)} 年龄根据出生年月日自动计算</div>
+        ${input('f_idno', '身份证号', s.idno, { placeholder: '选填，18 位身份证号' })}
         ${input('f_address', '家庭住址', s.address, { placeholder: '详细住址' })}
         ${input('f_area', '所在片区', areaName(s.areaId), { options: data.areas.map((a) => a.name) })}
         ${input('f_land', '租种面积（亩）', s.landArea, { type: 'number', placeholder: '0' })}
         ${saveBar(() => {
           const name = v('f_name'); if (!name) return toast('请填写姓名')
           const area = data.areas.find((a) => a.name === v('f_area'))
-          const patch = { name, gender: v('f_gender'), birthday: v('f_birthday'), address: v('f_address'), areaId: area?.id || s.areaId, landArea: N(v('f_land')) }
+          const idno = v('f_idno').replace(/\s+/g, '').toUpperCase()
+          if (idno && !/^\d{15}$|^\d{17}[\dX]$/.test(idno)) return toast('身份证号应为 18 位（末位可为 X）')
+          const patch = { name, gender: v('f_gender'), birthday: v('f_birthday'), idno, address: v('f_address'), areaId: area?.id || s.areaId, landArea: N(v('f_land')) }
           if (s.id) Object.assign(data.customers.find((x) => x.id === s.id), patch)
           else data.customers.unshift({ id: uid(), ...patch })
           save(); close(); toast('已保存')
@@ -1441,6 +1445,15 @@
   }
 
   render()
+
+  // 给安卓外壳用的返回键钩子：有弹窗先关弹窗，有多层页面先退一层，
+  // 都没有就返回 false，让外壳把 App 关掉（跟普通安卓 App 的返回键一致）
+  window.__tnBack = () => {
+    if (confirmBox) { confirmBox = null; render(); return true }
+    if (sheet) { sheet = null; render(); return true }
+    if (stack.length > 1) { back(); return true }
+    return false
+  }
 
   // 注册 Service Worker：装好后断网也能打开，桌面图标点开即用
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
