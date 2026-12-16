@@ -336,7 +336,7 @@
   }
 
   /* ---------- 通用片段 ---------- */
-  const empty = (text = '暂无数据，点右下角 + 添加', addFn) => `
+  const empty = (text = '暂无数据，点右上角「添加」', addFn) => `
     <div class="empty-state">
       <div class="empty-illustration" aria-hidden="true">
         <svg viewBox="0 0 120 100" width="112" height="94">
@@ -372,7 +372,29 @@
     </button>`
 
   const field = (label, value, hl) => `<div class="field"><span class="field-label">${esc(label)}</span><span class="field-value ${hl ? 'hl' : ''}">${esc(value ?? '—')}</span></div>`
-  const fab = (fn) => `<button class="fab" ${A(fn)} aria-label="添加">${ic('plus', 26)}</button>`
+  // 添加按钮已从「右下角悬浮」挪到页面顶栏，不再压住列表和金额
+  // 面积合计卡片：合同管理里「公司租入 / 私人租入 / 租出」各自的总亩数，一眼看明白
+  const areaTotalCard = (kind, list) => {
+    const sum = list.reduce((s, c) => s + N(c.landArea), 0)
+    const label = kind === 'company' ? '公司租入' : kind === 'private' ? '私人租入' : kind === 'rent-out' ? '租出' : '调地'
+    const verb = kind === 'rent-out' ? '租出面积合计' : '租入面积合计'
+    return `<div class="area-total ${kind}">
+      <div class="at-main"><span class="at-label">${label} · ${verb}</span>
+      <span class="at-num">${fmt(Math.round(sum * 100) / 100)} <em>亩</em></span>
+      <span class="at-sub">共 ${list.length} 份合同</span></div>
+      <div class="at-side" aria-hidden="true">${ic('contract', 30)}</div>
+    </div>`
+  }
+  // 合同总览的出租情况：一眼看出公司、私人各租进多少，租出多少
+  const contractSummary = () => {
+    const sum = (k) => data.contracts.filter((c) => c.kind === k).reduce((s, c) => s + N(c.landArea), 0)
+    const co = sum('company'), pv = sum('private'), out = sum('rent-out')
+    return `<div class="lease-sum" aria-label="租地面积汇总">
+      <div class="ls-item"><span>公司租入</span><b>${fmt(Math.round(co * 100) / 100)} <em>亩</em></b></div>
+      <div class="ls-item"><span>私人租入</span><b>${fmt(Math.round(pv * 100) / 100)} <em>亩</em></b></div>
+      <div class="ls-item out"><span>租出</span><b>${fmt(Math.round(out * 100) / 100)} <em>亩</em></b></div>
+    </div>`
+  }
   const input = (id, label, value, opts = {}) => `
     <label class="input-field"><span class="input-label">${esc(label)}${opts.required ? '<em>*</em>' : ''}</span>
       ${opts.options
@@ -488,9 +510,10 @@
     return {
       title: '合同管理', subtitle: '租入 · 租出 · 调地',
       body: `<div class="page-desc">所有合同共用同一套字段：姓名、租地面积、租地时间、到期时间、地租、递增方式。</div>
+        ${contractSummary()}
         <div class="list">
-          ${listItem({ title: '租入合同', subtitle: '公司租入 / 私人租入', iconName: 'contract', meta: `${count('company') + count('private')} 份`, go: { type: 'contractList', kind: 'company' } })}
-          ${listItem({ title: '租出合同', subtitle: '按片区查看，片区可后期添加', iconName: 'pin', meta: `${count('rent-out')} 份`, go: { type: 'areaList', module: 'rent-out' } })}
+          ${listItem({ title: '租入合同', subtitle: `公司租入 / 私人租入 · 合计 ${fmt(Math.round((data.contracts.filter((c) => c.kind === 'company' || c.kind === 'private').reduce((s, c) => s + N(c.landArea), 0)) * 100) / 100)} 亩`, iconName: 'contract', meta: `${count('company') + count('private')} 份`, go: { type: 'contractList', kind: 'company' } })}
+          ${listItem({ title: '租出合同', subtitle: `按片区查看 · 合计 ${fmt(Math.round(data.contracts.filter((c) => c.kind === 'rent-out').reduce((s, c) => s + N(c.landArea), 0) * 100) / 100)} 亩`, iconName: 'pin', meta: `${count('rent-out')} 份`, go: { type: 'areaList', module: 'rent-out' } })}
           ${listItem({ title: '调地合同', subtitle: '土地调整记录', iconName: 'swap', meta: `${count('adjust')} 份`, go: { type: 'contractList', kind: 'adjust' } })}
         </div>`,
     }
@@ -503,6 +526,7 @@
     const isRentIn = kind === 'company' || kind === 'private'
     const list = data.contracts.filter((c) => c.kind === kind && (!view.areaId || c.areaId === view.areaId))
     const addFn = () => openContractForm(kind, view.areaId)
+    const sumOf = (k) => Math.round(data.contracts.filter((c) => c.kind === k).reduce((s, c) => s + N(c.landArea), 0) * 100) / 100
     return {
       title: KIND_LABEL[kind] || '合同列表', subtitle: view.areaId ? areaName(view.areaId) : undefined,
       body: `
@@ -510,14 +534,15 @@
           <button class="tab ${kind === 'company' ? 'active' : ''}" ${I({ type: 'contractList', kind: 'company' })}>公司租入</button>
           <button class="tab ${kind === 'private' ? 'active' : ''}" ${I({ type: 'contractList', kind: 'private' })}>私人租入</button>
         </div>` : ''}
+        ${areaTotalCard(kind, list)}
         ${searchBar('搜索姓名或电话')}
         <div class="list">
           ${list.filter((c) => !query || c.name.includes(query) || (c.phone || '').includes(query) || (c.note || '').includes(query)).map((c) => listItem({
-            title: c.name, subtitle: `${c.phone ? c.phone + ' · ' : ''}${fmt(c.landArea)} 亩 · ${c.startDate} 至 ${c.endDate}`,
+            title: c.name, subtitle: `${c.phone ? c.phone + ' · ' : ''}${fmt(c.landArea)} 亩 · ${c.startDate || '未填签订日期'} 至 ${c.endDate || '未填到期日期'}`,
             meta: `¥${fmt(c.rent)}/年`, go: { type: 'contractDetail', id: c.id },
           })).join('') || empty('暂无合同', addFn)}
         </div>`,
-      action: { label: '添加', fn: addFn }, fab: addFn, search: true,
+      action: { label: '添加', fn: addFn }, search: true,
     }
   }
 
@@ -553,18 +578,22 @@
   function viewAreaList(view) {
     const mod = AREA_MODULE[view.module]
     const addFn = () => openAreaForm()
+    const isOut = view.module === 'rent-out'
+    const outAll = isOut ? data.contracts.filter((c) => c.kind === 'rent-out') : []
+    const outSum = (areaId) => Math.round(outAll.filter((c) => c.areaId === areaId).reduce((s, c) => s + N(c.landArea), 0) * 100) / 100
     return {
-      title: mod.title, subtitle: '选择片区',
+      title: mod.title, subtitle: isOut ? '选择片区看明细' : '选择片区',
       tabActive: view.module === 'customer' ? 'customer' : view.module === 'debt' ? 'debt' : view.module === 'rent' ? 'rent' : undefined,
       body: `
         <div class="page-desc">片区可后期自行添加、删除或修改名称，各模块共用。</div>
+        ${isOut ? areaTotalCard('rent-out', outAll) : ''}
         <div class="list">
           ${data.areas.map((a) => listItem({
-            title: a.name, subtitle: a.note || '暂无备注', meta: `${mod.count(a.id)} 条`,
+            title: a.name, subtitle: a.note || '暂无备注', meta: isOut ? `${mod.count(a.id)} 份 · ${fmt(outSum(a.id))} 亩` : `${mod.count(a.id)} 条`,
             iconName: 'pin', go: mod.target(a),
-          })).join('') || empty('还没有片区，点右下角 + 添加', addFn)}
+          })).join('') || empty('还没有片区，点右上角「添加」', addFn)}
         </div>`,
-      action: { label: '管理', fn: () => { sheet = { type: 'areaManage' }; render() } }, fab: addFn,
+      actions: [{ label: '管理', fn: () => { sheet = { type: 'areaManage' }; render() } }, { label: '添加', fn: addFn }],
     }
   }
 
@@ -581,7 +610,7 @@
             iconName: 'users', go: { type: 'customerDetail', id: c.id },
           })).join('') || empty('该片区暂无客户', addFn)}
         </div>`,
-      fab: addFn, search: true,
+      action: { label: '添加', fn: addFn }, search: true,
     }
   }
 
@@ -640,7 +669,7 @@
             </button>`
           }).join('')}
         </div>` : empty('该片区暂无客户，请先到「客户信息」添加客户')}`,
-      fab: addFn,
+      action: { label: '添加', fn: addFn },
     }
   }
 
@@ -688,9 +717,9 @@
                 ${r.note ? `<span>备注：${esc(r.note)}</span>` : ''}
               </div>
             </div>`
-          }).join('') || empty(`暂无${unit}记录，点右下角 + 添加`, addFn)}
+          }).join('') || empty(`暂无${unit}记录，点右上角「添加」记一笔`, addFn)}
         </div>`,
-      fab: addFn,
+      action: { label: '添加', fn: addFn },
     }
   }
 
@@ -727,7 +756,7 @@
             </button>`
           }).join('') || empty('该片区暂无欠账', addFn)}
         </div>`,
-      fab: addFn, search: true,
+      action: { label: '添加', fn: addFn }, search: true,
     }
   }
 
@@ -800,7 +829,7 @@
             </button>`
           }).join('') || empty('该片区暂无物业费记录', addFn)}
         </div>`,
-      fab: addFn, search: true,
+      action: { label: '添加', fn: addFn }, search: true,
     }
   }
 
@@ -853,7 +882,7 @@
             </button>`
           }).join('') || empty('该片区暂无地租记录', addFn)}
         </div>`,
-      fab: addFn, search: true,
+      action: { label: '添加', fn: addFn }, search: true,
     }
   }
 
@@ -905,7 +934,7 @@
               }))}>删除</button>
             </div>`).join('') || empty('还没有片区', () => openAreaForm())}
         </div>`,
-      fab: () => openAreaForm(), action: { label: '添加', fn: () => openAreaForm() },
+      action: { label: '添加', fn: () => openAreaForm() },
     }
   }
 
@@ -1429,11 +1458,10 @@
         <header class="app-header"><div class="header-row">
           ${showBack ? `<button class="icon-btn back-btn" data-back="1" aria-label="返回">${ic('left', 24)}<span>返回</span></button>` : ''}
           <div class="header-titles"><h1>${esc(p.title || '')}</h1>${p.subtitle ? `<p>${esc(p.subtitle)}</p>` : ''}</div>
-          ${p.action ? `<button class="header-action" ${A(p.action.fn)}>${esc(p.action.label)}</button>` : ''}
+          ${(p.actions || (p.action ? [p.action] : [])).map((a) => `<button class="header-action" ${A(a.fn)}>${esc(a.label)}</button>`).join('')}
         </div></header>
         <main>${p.body}</main>
         ${tabbar}
-        ${p.fab ? fab(p.fab) : ''}
       </div>
       ${sheetHTML()}
       ${confirmBox ? `<div class="modal-backdrop"><div class="confirm-modal" role="alertdialog" aria-modal="true">

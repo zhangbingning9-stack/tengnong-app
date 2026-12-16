@@ -22,6 +22,7 @@ svg{display:block}
 .header-action:active{background:var(--primary-soft)}
 
 /* 页面通用 */
+main{padding:var(--sp-3) var(--sp-4) var(--sp-5)}
 .page{padding:var(--sp-4);animation:pageIn .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .page-title{font-size:var(--fs-xl);font-weight:600;margin-bottom:var(--sp-1)}
@@ -123,10 +124,6 @@ svg{display:block}
 .empty-state p{margin:var(--sp-3) 0;color:var(--muted)}
 .empty-illustration{opacity:.9}
 .text-btn{color:var(--primary);font-weight:600;display:inline-flex;align-items:center;gap:4px;padding:var(--sp-2)}
-
-/* 悬浮添加按钮 */
-.fab{position:fixed;right:calc(max(50% - 240px, 0px) + var(--sp-4));bottom:calc(88px + var(--safe-bottom));width:54px;height:54px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-fab);z-index:30}
-.fab:active{transform:scale(.94);background:var(--primary-dark)}
 
 /* 底部标签栏 */
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:calc(64px + var(--safe-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;z-index:25;padding-bottom:var(--safe-bottom)}
@@ -316,3 +313,22 @@ svg{display:block}
 .prop-sum span{background:var(--surface);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-2);text-align:center;box-shadow:var(--sh-card)}
 .prop-sum b{display:block;font-size:var(--fs-lg);font-weight:700;color:var(--text)}
 .prop-sum em{display:block;font-size:var(--fs-xs);color:var(--muted);font-style:normal;margin-top:2px}
+
+/* 面积合计卡片（合同列表顶部） */
+.area-total{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#2f7d4f,#3f9663);color:#fff;border-radius:var(--r-md);padding:14px 16px;margin-bottom:var(--sp-3);box-shadow:var(--sh-card)}
+.area-total.private{background:linear-gradient(135deg,#2f6b8d,#3f82a8)}
+.area-total.rent-out{background:linear-gradient(135deg,#9a6b1c,#b9822b)}
+.area-total.adjust{background:linear-gradient(135deg,#55605a,#6d7a72)}
+.area-total .at-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.area-total .at-label{font-size:var(--fs-xs);opacity:.92}
+.area-total .at-num{font-size:var(--fs-2xl);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.area-total .at-num em{font-size:var(--fs-sm);font-weight:600;font-style:normal;margin-left:2px}
+.area-total .at-sub{font-size:var(--fs-xs);opacity:.88}
+.area-total .at-side{flex:none;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+/* 合同中心总览：公司租入 / 私人租入 / 租出 各多少亩 */
+.lease-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.lease-sum .ls-item{background:var(--surface);border-radius:var(--r-md);padding:var(--sp-3) var(--sp-2);text-align:center;box-shadow:var(--sh-card);display:flex;flex-direction:column;gap:2px;min-width:0}
+.lease-sum .ls-item span{font-size:var(--fs-xs);color:var(--muted)}
+.lease-sum .ls-item b{font-size:var(--fs-xl);font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.lease-sum .ls-item b em{font-size:var(--fs-xs);font-weight:600;font-style:normal;margin-left:1px}
+.lease-sum .ls-item.out b{color:var(--orange)}
