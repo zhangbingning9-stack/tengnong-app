@@ -512,8 +512,8 @@
       body: `<div class="page-desc">所有合同共用同一套字段：姓名、租地面积、租地时间、到期时间、地租、递增方式。</div>
         ${contractSummary()}
         <div class="list">
-          ${listItem({ title: '租入合同', subtitle: `公司租入 / 私人租入 · 合计 ${fmt(Math.round((data.contracts.filter((c) => c.kind === 'company' || c.kind === 'private').reduce((s, c) => s + N(c.landArea), 0)) * 100) / 100)} 亩`, iconName: 'contract', meta: `${count('company') + count('private')} 份`, go: { type: 'contractList', kind: 'company' } })}
-          ${listItem({ title: '租出合同', subtitle: `按片区查看 · 合计 ${fmt(Math.round(data.contracts.filter((c) => c.kind === 'rent-out').reduce((s, c) => s + N(c.landArea), 0) * 100) / 100)} 亩`, iconName: 'pin', meta: `${count('rent-out')} 份`, go: { type: 'areaList', module: 'rent-out' } })}
+          ${listItem({ title: '租入合同', subtitle: '公司租入 / 私人租入', iconName: 'contract', meta: `${count('company') + count('private')} 份`, go: { type: 'contractList', kind: 'company' } })}
+          ${listItem({ title: '租出合同', subtitle: '按片区查看', iconName: 'pin', meta: `${count('rent-out')} 份`, go: { type: 'areaList', module: 'rent-out' } })}
           ${listItem({ title: '调地合同', subtitle: '土地调整记录', iconName: 'swap', meta: `${count('adjust')} 份`, go: { type: 'contractList', kind: 'adjust' } })}
         </div>`,
     }
