@@ -76,6 +76,16 @@
       { id: 'e13', areaId: 'a4', customerId: 'c9', month: '2026-11', prev: 2282, reading: 1800, price: 0.85, extra: 20, paid: false, note: '' },
       { id: 'e14', areaId: 'a4', customerId: 'c10', month: '2026-11', prev: 1933, reading: 1500, price: 0.85, extra: 0, paid: true, note: '' },
     ],
+    // 片区总表 / 水机公摊示例（电费：一分地片区 2026-11）
+    areaFees: [
+      { id: 'af1', areaId: 'a1', module: 'electric', month: '2026-11', mainPrev: 4200, mainReading: 5150, price: 0.85, households: 3,
+        machines: [{ id: 'm1', name: '大水机 1', reading: 180, price: 0.85 }, { id: 'm2', name: '大水机 2', reading: 120, price: 0.85 }], note: '' },
+    ],
+    // 给电力公司的预存、从用户收上来的钱（演示）
+    utilityLedger: [
+      { id: 'ul1', areaId: 'a1', module: 'electric', kind: 'prepay', amount: 2000, date: '2026-11-01', note: '预存电费' },
+      { id: 'ul2', areaId: 'a1', module: 'electric', kind: 'collect', amount: 1500, date: '2026-11-20', note: '收用户电费' },
+    ],
     debts: [
       { id: 'd1', areaId: 'a1', name: '王建国', debtDate: '2026-09-10', amount: 3000, dueDate: '2026-12-31', paid: 1200, note: '大棚扩建借款', payments: [{ id: 'py1', date: '2026-10-15', amount: 500 }, { id: 'py2', date: '2026-11-20', amount: 700 }] },
       { id: 'd2', areaId: 'a2', name: '张国平', debtDate: '2026-10-05', amount: 1800, dueDate: '2027-01-15', paid: 0, note: '', payments: [] },
@@ -118,7 +128,9 @@
 
   // 正式版首次打开是空白的，由使用者自己建片区、录客户；示例数据只在演示版里出现
   // prepays: 预存水/电费。每笔记录「预存金额 + 当时的底数读数」，之后抄表按单价自动扣减
-  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [], prepays: [], property: [] })
+  // areaFees：片区总表 / 水机公摊计算（每月一条，水费电费各一条）
+  // utilityLedger：给电力公司 / 水利局的预存、以及从客户手里收上来的钱
+  const blank = () => ({ areas: [], customers: [], contracts: [], water: [], electric: [], debts: [], rents: [], prepays: [], property: [], areaFees: [], utilityLedger: [] })
   let data
   try {
     const raw = localStorage.getItem(STORE_KEY)
@@ -130,6 +142,8 @@
       data = isUntouchedSeed ? blank() : parsed
       if (!Array.isArray(data.prepays)) data.prepays = []
       if (!Array.isArray(data.property)) data.property = []
+      if (!Array.isArray(data.areaFees)) data.areaFees = []
+      if (!Array.isArray(data.utilityLedger)) data.utilityLedger = []
     } else data = blank()
   } catch {
     data = isDemo ? JSON.parse(JSON.stringify(seed)) : blank()
@@ -252,6 +266,52 @@
       low: balance <= 0,
     }
   }
+  /* ---- 片区公摊计算（电费 / 水费页面通用） ----
+     总表口径：总表当月用电 = 本月读数 − 上月读数；
+     片区各户分表合计 = 该片区当月所有分表用量之和；
+     每户损耗公摊 = (总表用电 − 各分表合计) × 单价 ÷ 户数。
+     水机口径：各台水机当月读数 × 单价，加总后 ÷ 户数 = 每户水机费。
+     每户「额外费用」= 损耗公摊 + 水机费，抄表表单会自动带出。 */
+  const areaFeeOf = (areaId, module, month) =>
+    (data.areaFees || []).find((f) => f.areaId === areaId && f.module === module && f.month === month)
+
+  function areaFeeCalc(f) {
+    const mainUse = Math.max(0, N(f.mainUse !== undefined ? f.mainUse : (N(f.mainReading) - N(f.mainPrev))))
+    const price = N(f.price)
+    // 各户分表费用合计：本片区本月已录的每户「用量 × 单价」（不含额外费用）
+    const subs = (f.module === 'water' ? data.water : data.electric)
+      .filter((r) => r.areaId === f.areaId && r.month === f.month && hasReading(r))
+    const subUse = subs.reduce((s, r) => s + useAmount(r), 0)
+    const subCost = f.subCost !== undefined ? N(f.subCost) : subs.reduce((s, r) => s + useAmount(r) * N(r.price), 0)
+    const machines = Array.isArray(f.machines) ? f.machines : []
+    const machineUse = machines.reduce((s, m) => s + Math.abs(N(m.reading)), 0)
+    const machineCost = machines.reduce((s, m) => s + Math.abs(N(m.reading)) * N(m.price), 0)
+    const mainCost = mainUse * price
+    const lossCost = mainCost - subCost // 总表费用 − 各户分表费用合计 = 损耗金额
+    const households = N(f.households)
+    const lossFee = households > 0 ? lossCost / households : 0
+    const machineFee = households > 0 ? machineCost / households : 0
+    const r2 = (n) => Math.round(n * 100) / 100
+    return {
+      mainUse: r2(mainUse), mainCost: r2(mainCost),
+      subUse: r2(subUse), subCost: r2(subCost),
+      machineUse: r2(machineUse), machineCost: r2(machineCost),
+      lossCost: r2(lossCost), lossFee: r2(lossFee), machineFee: r2(machineFee),
+      extra: r2(lossFee + machineFee), // 抄表表单「额外费用」自动填这个数
+    }
+  }
+
+  /* ---- 水电预交款流水（给公司/水利局预存 vs 向用户收回） ----
+     差额 = 收上来的钱 − 预存出去的钱；正数=回本还赚，负数=垫了钱还没收回。 */
+  const ledgerOf = (areaId, module) => (data.utilityLedger || []).filter((p) => p.areaId === areaId && p.module === module)
+  const ledgerSum = (areaId, module, kind) => Math.round(ledgerOf(areaId, module)
+    .filter((p) => p.kind === kind).reduce((s, p) => s + N(p.amount), 0) * 100) / 100
+  const ledgerState = (areaId, module) => {
+    const prepay = ledgerSum(areaId, module, 'prepay')
+    const collect = ledgerSum(areaId, module, 'collect')
+    return { prepay, collect, diff: Math.round((collect - prepay) * 100) / 100 }
+  }
+
   // 到期提醒：返回 { label, level }。level = overdue / expired / soon / normal / done
   // mode 'due'(欠账) 过期显示「已逾期」红色；mode 'expiry'(地租合同到期) 过期显示「已到期」橙色，只作提示
   const dueInfo = (dateStr, done, mode = 'due') => {
@@ -646,10 +706,48 @@
       sheet = { type: 'utilityPick', module: view.module, areaId: view.areaId }; render()
     }
     const lastMonth = [...new Set(data[key].filter((r) => r.areaId === view.areaId).map((r) => r.month))].sort().pop() || '—'
+    const feeMonth = view.feeMonth || lastMonth || monthNow()
+    // 片区总表 / 水机公摊计算卡：一个月一条，水费电费共用同一套算法
+    const feeBoard = () => {
+      const f = areaFeeOf(view.areaId, view.module, feeMonth)
+      const head = `<div class="calc-board">
+        <div class="cb-head"><span>${isWater ? '总表 / 水机水费计算' : '总表 / 水机电费计算'}</span>
+          <span class="cb-switch"><button class="cb-nav" ${A(() => { view.feeMonth = addMonths(feeMonth, -1); render() })}>‹</button>
+          <b>${esc(feeMonth)}</b><button class="cb-nav" ${A(() => { view.feeMonth = addMonths(feeMonth, 1); render() })}>›</button></span></div>`
+      if (!f) return head + `<div class="cb-empty">本月还没填总表 / 水机数据。<button class="mini-btn" ${A(() => openAreaFeeForm(view.areaId, view.module, feeMonth))}>填本月数据</button></div></div>`
+      const c = areaFeeCalc(f)
+      const machines = Array.isArray(f.machines) ? f.machines : []
+      return head + `<div class="cb-rows">
+        <div class="cb-row"><span>总表用量 × 单价</span><b>${fmt(c.mainUse)} 度 × ¥${fmt(f.price)} = ¥${fmt(c.mainCost)}</b></div>
+        <div class="cb-row"><span>片区各户分表合计</span><b>${fmt(c.subUse)} 度 · ¥${fmt(c.subCost)}</b></div>
+        <div class="cb-row loss"><span>损耗 = 总表 − 各户分表</span><b>¥${fmt(c.lossCost)} ÷ ${fmt(f.households)} 户 = 每户 ¥${fmt(c.lossFee)}</b></div>
+        <div class="cb-row"><span>水机 ${machines.length} 台（${machines.map((m) => esc(m.name || '水机')).join('、') || '无'}）</span><b>¥${fmt(c.machineCost)} ÷ ${fmt(f.households)} 户 = 每户 ¥${fmt(c.machineFee)}</b></div>
+        <div class="cb-row extra"><span>每户「额外费用」合计</span><b>¥${fmt(c.extra)}</b></div>
+      </div><div class="cb-foot">抄表时这笔额外费用会自动填进「额外费用」栏，不用再手算；下欠费用仍见「欠账管理」。</div>
+      <div class="cb-actions"><button class="mini-btn" ${A(() => openAreaFeeForm(view.areaId, view.module, feeMonth, f.id))}>修改本月数据</button></div></div>`
+    }
+    // 水电预交款盈亏卡：给电力公司/水利局预存了多少、从客户收回多少、差多少
+    const ledgerBoard = () => {
+      const st = ledgerState(view.areaId, view.module)
+      return `<div class="ledger-board">
+        <div class="lb-head"><span>${isWater ? '水费预交款盈亏' : '电费预交款盈亏'}</span></div>
+        <div class="lb-nums">
+          <span><b>¥${fmt(st.prepay)}</b><em>已预存给${isWater ? '水利局' : '电力公司'}</em></span>
+          <span><b>¥${fmt(st.collect)}</b><em>已从客户收回</em></span>
+          <span class="${st.diff < 0 ? 'neg' : 'pos'}"><b>${st.diff < 0 ? '−' : ''}¥${fmt(Math.abs(st.diff))}</b><em>${st.diff < 0 ? '还垫着（亏）' : '已回本（赚）'}</em></span>
+        </div>
+        <div class="lb-actions">
+          <button class="mini-btn" ${A(() => { sheet = { type: 'ledgerForm', module: view.module, areaId: view.areaId, kind: 'prepay' }; render() })}>记预存</button>
+          <button class="mini-btn" ${A(() => { sheet = { type: 'ledgerForm', module: view.module, areaId: view.areaId, kind: 'collect' }; render() })}>记收款</button>
+          <button class="mini-btn" ${A(() => { sheet = { type: 'ledgerList', module: view.module, areaId: view.areaId }; render() })}>看流水</button>
+        </div></div>`
+    }
     return {
       title: isWater ? '水费管理' : '电费管理', subtitle: `${areaName(view.areaId)} · 最新 ${lastMonth}`,
       body: `
         <div class="page-desc">整片区的${unit}费一目了然。绿色=已交，红色=未交。点客户看每月记录。</div>
+        ${feeBoard()}
+        ${ledgerBoard()}
         ${searchBar('搜索客户姓名')}
         ${list.length ? `<div class="utility-head"><span>客户</span><span>抄表 上月→本月</span><span>单价</span><span>额外</span><span>总计</span></div>
         <div class="utility-list">
@@ -659,11 +757,14 @@
             const cellClass = r && !r.paid ? 'unpaid' : 'paid'
             const ps = prepayState(c.id, view.module)
             const balTag = ps ? `<em class="u-bal ${ps.low ? 'low' : ''}">余¥${fmt(ps.balance)}</em>` : ''
+            const fee = areaFeeOf(view.areaId, view.module, r?.month || feeMonth)
+            const feec = fee ? areaFeeCalc(fee) : null
+            const extraTag = feec ? `<em class="u-extra-tag">公摊¥${fmt(feec.extra)}</em>` : ''
             return `<button class="utility-row ${cellClass}" ${I({ type: 'utilityMonths', module: view.module, areaId: view.areaId, customerId: c.id })}>
               <span class="u-name">${esc(c.name)}${balTag}</span>
               <span class="u-read">${r && hasReading(r) ? `${fmt(r.prev)}→${fmt(r.reading)} <em>用${fmt(useAmount(r))}</em>` : '—'}</span>
               <span class="u-price">${r && hasReading(r) ? '¥' + fmt(r.price) : '—'}</span>
-              <span class="u-extra">${r && hasReading(r) ? '¥' + fmt(r.extra) : '—'}</span>
+              <span class="u-extra">${r && hasReading(r) ? '¥' + fmt(r.extra) : '—'}${extraTag}</span>
               <span class="u-total">¥${fmt(total)}</span>
               <span class="u-status">${r ? (r.paid ? '已交' : '未交') : '未记'}</span>
             </button>`
@@ -1054,6 +1155,8 @@
       // 物业费是新加的模块：老备份里没有，补空数组即可，不能因为缺它就拒绝恢复
       if (!Array.isArray(d.property)) d.property = []
       if (!Array.isArray(d.prepays)) d.prepays = []
+      if (!Array.isArray(d.areaFees)) d.areaFees = []
+      if (!Array.isArray(d.utilityLedger)) d.utilityLedger = []
       return d
     } catch { return null }
   }
@@ -1071,7 +1174,7 @@
     toast('正在检查备份码…')
     const d = await parseBackupCode(code)
     if (!d) return toast('这串文字不对或没复制完整，请检查后重试')
-    const counts = `${d.areas.length} 片区 · ${d.customers.length} 客户 · ${d.contracts.length} 合同 · 水${d.water.length}笔 · 电${d.electric.length}笔 · 欠账${d.debts.length}笔 · 地租${d.rents.length}笔 · 物业费${(d.property || []).length}笔 · 预存${(d.prepays || []).length}笔`
+    const counts = `${d.areas.length} 片区 · ${d.customers.length} 客户 · ${d.contracts.length} 合同 · 水${d.water.length}笔 · 电${d.electric.length}笔 · 欠账${d.debts.length}笔 · 地租${d.rents.length}笔 · 物业费${(d.property || []).length}笔 · 预存${(d.prepays || []).length}笔 · 公摊${(d.areaFees || []).length}条 · 水电收支${(d.utilityLedger || []).length}笔`
     confirmBox = {
       title: '用这份备份恢复数据？',
       tip: `备份内容：${counts}。恢复后当前数据将被替换。`,
@@ -1084,6 +1187,8 @@
           water: d.water || [], electric: d.electric || [], debts: d.debts || [], rents: d.rents || [],
           prepays: d.prepays || [], // 预存余额：不能漏，否则恢复后客户预存的钱全没了
           property: d.property || [], // 物业费：老备份没有这个字段，补空数组即可
+          areaFees: d.areaFees || [], // 总表 / 水机公摊计算
+          utilityLedger: d.utilityLedger || [], // 水电预存与收款
         }
         save(); markBackup(); stack = [{ type: 'home' }]; sheet = null; render(); toast('数据已恢复')
       },
@@ -1138,15 +1243,31 @@
     const c = data.contracts.find((x) => x.id === id)
     sheet = { type: 'contractForm', kind, areaId, id, name: c?.name || '', phone: c?.phone || '', landArea: c?.landArea ?? '', startDate: c?.startDate || '', endDate: c?.endDate || '', rent: c?.rent ?? '', escalation: c?.escalation || '', note: c?.note || '' }; render()
   }
+  // 片区总表 / 水机公摊表单：一个月一条，水费电费通用
+  const openAreaFeeForm = (areaId, module, month, id) => {
+    const f = (data.areaFees || []).find((x) => x.id === id)
+    const ms = f && Array.isArray(f.machines) ? f.machines.map((m) => ({ ...m })) : []
+    sheet = {
+      type: 'areaFeeForm', areaId, module, id, month: f?.month || month || monthNow(),
+      mainUse: f?.mainUse, mainPrev: f?.mainPrev ?? '', mainReading: f?.mainReading ?? '',
+      price: f?.price ?? (module === 'water' ? 2.2 : 0.85), households: f?.households ?? '',
+      machines: ms, note: f?.note || '',
+    }
+    render()
+  }
   const openUtilityForm = (module, areaId, customerId, month, id) => {
     const key = module === 'water' ? 'water' : 'electric'
     const r = data[key].find((x) => x.id === id)
     // 新增时，上月读数自动带出该客户最近一次的读数
     const last = r || latestReading(key, customerId)
+    const feeMonths = (data.areaFees || []).filter((f) => f.areaId === areaId && f.module === module).map((f) => f.month).sort()
+    const targetMonth = r?.month || month || feeMonths[feeMonths.length - 1] || monthNow()
+    const fee = areaFeeOf(areaId, module, targetMonth)
+    const autoExtra = fee ? areaFeeCalc(fee).extra : 0
     sheet = { type: 'utilityForm', module, key, areaId, customerId, id,
-      month: r?.month || month || monthNow(), prev: r?.prev ?? last?.reading ?? 0,
+      month: targetMonth, prev: r?.prev ?? last?.reading ?? 0,
       reading: r?.reading ?? '', price: r?.price ?? last?.price ?? (module === 'water' ? 2.2 : 0.85),
-      extra: r?.extra ?? 0, paid: r?.paid ?? false, note: r?.note || '' }; render()
+      extra: r?.extra ?? autoExtra, autoExtra, paid: r?.paid ?? false, note: r?.note || '' }; render()
   }
   const openDebtForm = (areaId, id) => {
     const d = data.debts.find((x) => x.id === id)
@@ -1249,6 +1370,80 @@
         }, close, s.id && (() => askDelete(s.name, () => {
           data.contracts = data.contracts.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
         })))}`
+    } else if (s.type === 'areaFeeForm') {
+      const isWater = s.module === 'water'
+      title = `${isWater ? '水费' : '电费'} · 总表 / 水机公摊 ${s.month}`
+      const ms = Array.isArray(s.machines) ? s.machines : []
+      const machineRows = ms.map((m, i) => `
+        <div class="machine-row" data-mi="${i}">
+          <div class="form-row">${input('mf_name_' + i, '水机名称', m.name, { placeholder: '如：大水机 1' })}${input('mf_read_' + i, '本月读数（度）', m.reading, { type: 'number', placeholder: '0' })}</div>
+          ${input('mf_price_' + i, '水机电价（元/度）', m.price, { type: 'number', placeholder: '如 0.85' })}
+          <button class="mini-btn danger" ${A(() => {
+            const cur = [...document.querySelectorAll('.machine-row')].map((row, j) => {
+              const mi = row.dataset.mi
+              return { id: ms[j]?.id || uid(), name: v('mf_name_' + mi), reading: N(v('mf_read_' + mi)), price: N(v('mf_price_' + mi)) }
+            })
+            s.machines = cur.filter((_, j) => j !== i); render()
+          })}>删除这台水机</button>
+        </div>`).join('')
+      body = `
+        <div class="page-desc">一个月填一条。总表算损耗公摊，水机算每户水机费，两者相加就是每户的「额外费用」。</div>
+        ${input('f_month', '月份', s.month, { type: 'month' })}
+        <div class="calc-tip">${ic('info', 16)} 总表当月度数：可以只填「本月用电度数」，也可以填上月 / 本月读数自动相减。</div>
+        ${input('f_mainuse', '总表当月度数（直接填）', s.mainUse ?? '', { type: 'number', placeholder: '如 950' })}
+        <div class="form-row">${input('f_mainprev', '或：上月读数', s.mainPrev, { type: 'number', placeholder: '选填' })}${input('f_mainread', '本月读数', s.mainReading, { type: 'number', placeholder: '选填' })}</div>
+        <div class="form-row">${input('f_price', '电价 / 水价（元/度）', s.price, { type: 'number', placeholder: '如 0.85' })}${input('f_house', '片区户数', s.households, { type: 'number', placeholder: '如 3' })}</div>
+        <div class="section-title"><span>大水机（可多台）</span><button class="mini-btn" ${A(() => {
+          s.machines = [...document.querySelectorAll('.machine-row')].map((row, j) => {
+            const mi = row.dataset.mi
+            return { id: ms[j]?.id || uid(), name: v('mf_name_' + mi), reading: N(v('mf_read_' + mi)), price: N(v('mf_price_' + mi)) }
+          })
+          s.machines.push({ id: uid(), name: '', reading: '', price: s.price || '' }); render()
+        })}>+ 加水机</button></div>
+        ${machineRows || '<div class="form-hint">没有水机就不用填；有就点「+ 加水机」。</div>'}
+        <div class="calc-board preview" id="afPreview"></div>
+        ${input('f_note', '备注', s.note, { placeholder: '选填' })}
+        ${saveBar(() => {
+          const machineList = [...document.querySelectorAll('.machine-row')].map((row, j) => {
+            const mi = row.dataset.mi
+            return { id: ms[j]?.id || uid(), name: v('mf_name_' + mi) || '水机', reading: N(v('mf_read_' + mi)), price: N(v('mf_price_' + mi)) }
+          })
+          const patch = {
+            areaId: s.areaId, module: s.module, month: v('f_month') || s.month,
+            mainUse: v('f_mainuse') !== '' ? N(v('f_mainuse')) : undefined,
+            mainPrev: N(v('f_mainprev')), mainReading: N(v('f_mainread')),
+            price: N(v('f_price')), households: N(v('f_house')), machines: machineList, note: v('f_note'),
+          }
+          if (!Array.isArray(data.areaFees)) data.areaFees = []
+          if (s.id) Object.assign(data.areaFees.find((x) => x.id === s.id), patch)
+          else data.areaFees.push({ id: uid(), ...patch })
+          save(); close(); toast('公摊数据已保存')
+        }, close, s.id && (() => askDelete('本月公摊数据', () => {
+          data.areaFees = data.areaFees.filter((x) => x.id !== s.id); save(); close(); toast('已删除')
+        })))}`
+    } else if (s.type === 'ledgerForm') {
+      const isWater = s.module === 'water'
+      title = `${isWater ? '水费' : '电费'} · ${s.kind === 'prepay' ? '记预存' : '记收款'}`
+      body = `
+        <div class="calc-tip">${ic('info', 16)} ${s.kind === 'prepay' ? `预存给${isWater ? '水利局' : '电力公司'}的钱，算你先垫出去的成本。` : '从客户手里收上来的钱，算收回来的款。'}</div>
+        ${input('f_amount', '金额（元）*', '', { type: 'number', placeholder: '如 2000', required: true })}
+        ${input('f_date', '日期', todayStr(), { type: 'date' })}
+        ${input('f_note', '备注', '', { placeholder: s.kind === 'prepay' ? '如：预存 11 月电费' : '如：收 11 月电费' })}
+        ${saveBar(() => {
+          const amount = N(v('f_amount')); if (!amount) return toast('请填写金额')
+          if (!Array.isArray(data.utilityLedger)) data.utilityLedger = []
+          data.utilityLedger.push({ id: uid(), areaId: s.areaId, module: s.module, kind: s.kind, amount, date: v('f_date') || todayStr(), note: v('f_note') })
+          save(); close(); toast('已记录')
+        }, close)}`
+    } else if (s.type === 'ledgerList') {
+      const isWater = s.module === 'water'
+      title = `${isWater ? '水费' : '电费'} · 收支流水`
+      const rows = ledgerOf(s.areaId, s.module).sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      body = `<div class="page-desc">预存 = 你垫出去的钱；收款 = 从客户收回的钱。收款减预存就是盈亏。</div>
+        <div class="list">${rows.map((p) => `<div class="area-card">
+          <div class="area-info"><h3>${p.kind === 'prepay' ? '预存' : '收款'} ¥${fmt(p.amount)}</h3><p>${esc(p.date || '—')} ${p.note ? '· ' + esc(p.note) : ''}</p></div>
+          <button class="mini-btn danger" ${A(() => { data.utilityLedger = data.utilityLedger.filter((x) => x.id !== p.id); save(); render(); toast('已删除') })}>删除</button>
+        </div>`).join('') || empty('还没有流水')}</div>`
     } else if (s.type === 'utilityPick') {
       title = `选择客户 · ${s.module === 'water' ? '水费' : '电费'}`
       const custs = data.customers.filter((c) => c.areaId === s.areaId)
@@ -1268,6 +1463,7 @@
         <div class="form-row">${input('f_prev', '上月读数', s.prev, { type: 'number', placeholder: '0' })}${input('f_reading', '本月读数', s.reading, { type: 'number', placeholder: '0' })}</div>
         <div class="form-row">${input('f_price', '单价（元/度）', s.price, { type: 'number', placeholder: '0' })}${input('f_extra', '额外费用（水机+损耗，元）', s.extra, { type: 'number', placeholder: '0' })}</div>
         <div class="calc-tip">${ic('info', 16)} 用量 <b id="uUsePreview">${fmt(useAmount(sample))}</b> 度 × 单价 + 额外费用 = 总计 <b id="uTotalPreview">¥${fmt(utilityTotal(sample))}</b></div>
+        ${N(s.autoExtra) > 0 && !s.id ? `<div class="calc-tip">${ic('info', 16)} 已按本片区总表 / 水机公摊自动填入额外费用 <b>¥${fmt(s.autoExtra)}</b>（每户损耗 + 水机费）。改了可手动调整。</div>` : ''}
         <label class="check-field"><input id="f_paid" type="checkbox" ${s.paid ? 'checked' : ''}/><span>本月的${isWater ? '水费' : '电费'}已交</span></label>
         <div class="calc-tip">${ic('info', 16)} 已交显示绿色，未交显示红色，方便催收。</div>
         ${input('f_note', '备注', s.note, { placeholder: '选填' })}
@@ -1518,6 +1714,30 @@
       reader.readAsText(f, 'utf-8')
       e.target.value = ''
     })
+    // 总表 / 水机公摊表单：实时预览每户损耗、水机费与额外费用
+    if (document.getElementById('afPreview')) {
+      const preview = () => {
+        const f = {
+          module: sheet?.module, areaId: sheet?.areaId,
+          mainUse: v('f_mainuse') !== '' ? N(v('f_mainuse')) : undefined,
+          mainPrev: N(v('f_mainprev')), mainReading: N(v('f_mainread')),
+          price: N(v('f_price')), households: N(v('f_house')),
+          machines: [...document.querySelectorAll('.machine-row')].map((row, j) => ({
+            name: v('mf_name_' + j), reading: N(v('mf_read_' + j)), price: N(v('mf_price_' + j)),
+          })),
+        }
+        const c = areaFeeCalc({ ...f, areaId: sheet?.areaId, month: v('f_month') || sheet?.month })
+        document.getElementById('afPreview').innerHTML = `<div class="cb-head"><span>实时计算</span></div><div class="cb-rows">
+          <div class="cb-row"><span>总表用量</span><b>${fmt(c.mainUse)} 度 · ¥${fmt(c.mainCost)}</b></div>
+          <div class="cb-row"><span>各户分表合计</span><b>${fmt(c.subUse)} 度 · ¥${fmt(c.subCost)}</b></div>
+          <div class="cb-row loss"><span>损耗 ÷ 户数</span><b>每户 ¥${fmt(c.lossFee)}</b></div>
+          <div class="cb-row"><span>水机费 ÷ 户数</span><b>每户 ¥${fmt(c.machineFee)}</b></div>
+          <div class="cb-row extra"><span>每户额外费用</span><b>¥${fmt(c.extra)}</b></div>
+        </div>`
+      }
+      ;['f_mainuse', 'f_mainprev', 'f_mainread', 'f_price', 'f_house', 'mf_read_0', 'mf_price_0'].forEach((id) => document.getElementById(id)?.addEventListener('input', preview))
+      preview()
+    }
     // 水电费表单：实时预览用量与总计
     if (document.getElementById('uTotalPreview')) {
       const preview = () => {
@@ -1526,6 +1746,10 @@
         const u = document.getElementById('uUsePreview'); if (u) u.textContent = fmt(useAmount(sample))
       }
       ;['f_prev', 'f_reading', 'f_price', 'f_extra'].forEach((id) => document.getElementById(id)?.addEventListener('input', preview))
+      document.getElementById('f_month')?.addEventListener('change', () => {
+        const nf = areaFeeOf(sheet?.areaId, sheet?.module, v('f_month'))
+        const e = document.getElementById('f_extra'); if (e && nf) { e.value = areaFeeCalc(nf).extra; preview() }
+      })
     }
   }
 
